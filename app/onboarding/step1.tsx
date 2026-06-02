@@ -382,6 +382,7 @@ export default function OnboardingStep1() {
                 display={Platform.OS === "ios" ? "spinner" : "default"}
                 onChange={onChangeDate}
                 minimumDate={new Date()} // Prevent picking past dates
+                textColor={COLORS.text}
               />
             </>
           </MotiView>
