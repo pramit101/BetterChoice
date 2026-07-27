@@ -646,7 +646,7 @@ function AIPhotoModal({
       const imageUrl = await uploadMealImage(base64, user?.uid ?? "unknown");
 
       // Send to Gemini for analysis
-      const res = await fetch(`http://${IP}:3000/api/food/analyse-photo`, {
+      const res = await fetch(`${IP}/api/food/analyse-photo`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ imageBase64: base64, imageUrl }),
@@ -837,7 +837,7 @@ export default function LogFoodScreen() {
   const fetchRecentMeals = async () => {
     try {
       const res = await fetch(
-        `http://${IP}:3000/api/meals/recent/${user?.uid}`,
+        `${IP}/api/meals/recent/${user?.uid}`,
       );
       if (!res.ok) return;
       const data = await res.json();
@@ -864,7 +864,7 @@ export default function LogFoodScreen() {
       setSearching(true);
       try {
         const res = await fetch(
-          `http://${IP}:3000/api/food/search?q=${encodeURIComponent(text)}`,
+          `${IP}/api/food/search?q=${encodeURIComponent(text)}`,
         );
         const data = await res.json();
         setResults(data);
@@ -885,7 +885,7 @@ export default function LogFoodScreen() {
     const isServingBased = item.per !== "100g";
 
     if (isRecent) {
-      await fetch(`http://${IP}:3000/api/meals/recent/log`, {
+      await fetch(`${IP}/api/meals/recent/log`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -898,7 +898,7 @@ export default function LogFoodScreen() {
         }),
       });
     } else {
-      await fetch(`http://${IP}:3000/api/meals/log`, {
+      await fetch(`${IP}/api/meals/log`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(

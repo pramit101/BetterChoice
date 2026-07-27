@@ -47,7 +47,7 @@ const ACTIVITY_LEVELS = [
   "Extremely active",
 ];
 
-const API_URL = `http://${IP}:3000`;
+const API_URL = `${IP}`;
 
 // ─── Subcomponents ────────────────────────────────────────────────────────────
 
@@ -329,7 +329,7 @@ export default function Settings() {
     const poll = async () => {
       try {
         const res = await fetch(
-          `http://${IP}:3000/api/health-plan/${user.uid}`,
+          `${IP}/api/health-plan/${user.uid}`,
         );
 
         if (res.ok) {
