@@ -1,4 +1,5 @@
 import { useAuth } from "@/services/AuthContext";
+import { useTheme } from "@/services/ThemeContext";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { MotiText, MotiView } from "moti";
@@ -47,6 +48,7 @@ const LOADING_MESSAGES = [
 
 export default function OnboardingStep2() {
   const { user, refreshProfile } = useAuth();
+  const { dark } = useTheme();
   const [plan, setPlan] = useState<HealthPlan | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -128,9 +130,15 @@ export default function OnboardingStep2() {
     }
   };
   // ── Loading state ──────────────────────────────────────────────────────────
+  const darkBg = dark ? "#081410" : COLORS.bg;
+  const darkCard = dark ? "#0f2018" : COLORS.white;
+  const darkText = dark ? "#c8edd8" : COLORS.text;
+  const darkTextLight = dark ? "#4a7a61" : COLORS.textLight;
+  const darkBorder = dark ? "rgba(45,184,122,0.15)" : COLORS.border;
+
   if (loading) {
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={[styles.container, { backgroundColor: darkBg }]}>
         <View style={styles.loadingWrap}>
           {/* Animated leaf/pulse */}
           <MotiView
@@ -163,7 +171,7 @@ export default function OnboardingStep2() {
             {LOADING_MESSAGES[msgIndex]}
           </MotiText>
 
-          <Text style={styles.loadingSubtext}>
+          <Text style={[styles.loadingSubtext, { color: darkTextLight }]}>
             Your AI nutritionist is working on it...
           </Text>
 
@@ -180,7 +188,7 @@ export default function OnboardingStep2() {
   // ── Error state ────────────────────────────────────────────────────────────
   if (error) {
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={[styles.container, { backgroundColor: darkBg }]}>
         <View style={styles.loadingWrap}>
           <Text style={{ fontSize: 48, marginBottom: 16 }}>⚠️</Text>
           <Text style={styles.errorText}>{error}</Text>
@@ -200,7 +208,7 @@ export default function OnboardingStep2() {
 
   // ── Plan display ───────────────────────────────────────────────────────────
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: darkBg }]} edges={["top"]}>
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
@@ -262,8 +270,8 @@ export default function OnboardingStep2() {
               </Svg>
             </LinearGradient>
           </MotiView>
-          <Text style={styles.title}>Your Plan is Ready</Text>
-          <Text style={styles.subtitle}>Powered by Gemini 2.5 Flash</Text>
+          <Text style={[styles.title, { color: COLORS.primary }]}>Your Plan is Ready</Text>
+          <Text style={[styles.subtitle, { color: darkTextLight }]}>Powered by Gemini 2.5 Flash</Text>
         </MotiView>
 
         {/* Macro cards */}
@@ -273,36 +281,13 @@ export default function OnboardingStep2() {
           transition={{ type: "timing", duration: 600, delay: 150 }}
           style={styles.macroRow}
         >
-          <MacroCard
-            label="Calories"
-            value={`${plan?.targetCalories}`}
-            unit="kcal"
-            color="#2db87a"
-            delay={0}
-          />
-          <MacroCard
-            label="Protein"
-            value={`${plan?.targetProtein}`}
-            unit="g"
-            color="#5b8dee"
-            delay={100}
-          />
+          <MacroCard label="Calories" value={`${plan?.targetCalories}`} unit="kcal" color="#2db87a" delay={0} dark={dark} />
+          <MacroCard label="Protein" value={`${plan?.targetProtein}`} unit="g" color="#5b8dee" delay={100} dark={dark} />
           {plan?.targetCarb && (
-            <MacroCard
-              label="Carbs"
-              value={`${plan.targetCarb}`}
-              unit="g"
-              color="#f6a623"
-              delay={200}
-            />
+            <MacroCard label="Carbs" value={`${plan.targetCarb}`} unit="g" color="#f6a623" delay={200} dark={dark} />
           )}
           {plan?.targetFat && (
-            <MacroCard
-              label="Fat"
-              value={`${plan.targetFat}`}
-              unit="g"
-              color="#e05555"
-              delay={300}
+            <MacroCard label="Fat" value={`${plan.targetFat}`} unit="g" color="#e05555" delay={300} dark={dark}
             />
           )}
         </MotiView>
@@ -313,44 +298,42 @@ export default function OnboardingStep2() {
             from={{ opacity: 0, translateY: 16 }}
             animate={{ opacity: 1, translateY: 0 }}
             transition={{ type: "timing", duration: 600, delay: 300 }}
-            style={styles.card}
+            style={[styles.card, { backgroundColor: darkCard, borderColor: darkBorder }]}
           >
             <Text style={styles.cardTitle}>Your AI Summary</Text>
-            <Text style={styles.cardBody}>{plan.aiResponse}</Text>
+            <Text style={[styles.cardBody, { color: darkText }]}>{plan.aiResponse}</Text>
           </MotiView>
         )}
 
-        {/* Tips */}
         {plan?.tips && plan.tips.length > 0 && (
           <MotiView
             from={{ opacity: 0, translateY: 16 }}
             animate={{ opacity: 1, translateY: 0 }}
             transition={{ type: "timing", duration: 600, delay: 400 }}
-            style={styles.card}
+            style={[styles.card, { backgroundColor: darkCard, borderColor: darkBorder }]}
           >
             <Text style={styles.cardTitle}>Recommendations</Text>
             {plan.tips.map((tip, i) => (
               <View key={i} style={styles.tipRow}>
                 <Text style={styles.tipDot}>•</Text>
-                <Text style={styles.tipText}>{tip}</Text>
+                <Text style={[styles.tipText, { color: darkText }]}>{tip}</Text>
               </View>
             ))}
           </MotiView>
         )}
 
-        {/* Meal suggestions */}
         {plan?.mealSuggestions && plan.mealSuggestions.length > 0 && (
           <MotiView
             from={{ opacity: 0, translateY: 16 }}
             animate={{ opacity: 1, translateY: 0 }}
             transition={{ type: "timing", duration: 600, delay: 500 }}
-            style={styles.card}
+            style={[styles.card, { backgroundColor: darkCard, borderColor: darkBorder }]}
           >
             <Text style={styles.cardTitle}>Meal Ideas</Text>
             {plan.mealSuggestions.map((meal, i) => (
-              <View key={i} style={styles.mealRow}>
-                <Text style={styles.mealName}>{meal.meal}</Text>
-                <Text style={styles.mealDesc}>{meal.description}</Text>
+              <View key={i} style={[styles.mealRow, { borderBottomColor: darkBorder }]}>
+                <Text style={[styles.mealName, { color: darkText }]}>{meal.meal}</Text>
+                <Text style={[styles.mealDesc, { color: darkTextLight }]}>{meal.description}</Text>
               </View>
             ))}
           </MotiView>
@@ -364,7 +347,7 @@ export default function OnboardingStep2() {
         from={{ opacity: 0, translateY: 20 }}
         animate={{ opacity: 1, translateY: 0 }}
         transition={{ type: "spring", delay: 600 }}
-        style={styles.footer}
+        style={[styles.footer, { backgroundColor: darkBg, borderTopColor: darkBorder }]}
       >
         <TouchableOpacity
           onPress={handleContinue}
@@ -397,23 +380,28 @@ function MacroCard({
   unit,
   color,
   delay,
+  dark,
 }: {
   label: string;
   value: string;
   unit: string;
   color: string;
   delay: number;
+  dark: boolean;
 }) {
   return (
     <MotiView
       from={{ opacity: 0, scale: 0.85 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ type: "spring", delay }}
-      style={[styles.macroCard, { borderTopColor: color, borderTopWidth: 3 }]}
+      style={[
+        styles.macroCard,
+        { borderTopColor: color, borderTopWidth: 3, backgroundColor: dark ? "#0f2018" : COLORS.white },
+      ]}
     >
       <Text style={[styles.macroValue, { color }]}>{value}</Text>
-      <Text style={styles.macroUnit}>{unit}</Text>
-      <Text style={styles.macroLabel}>{label}</Text>
+      <Text style={[styles.macroUnit, { color: dark ? "#4a7a61" : COLORS.textLight }]}>{unit}</Text>
+      <Text style={[styles.macroLabel, { color: dark ? "#c8edd8" : COLORS.text }]}>{label}</Text>
     </MotiView>
   );
 }
