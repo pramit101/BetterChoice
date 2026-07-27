@@ -394,44 +394,38 @@ app.post("/api/meals/recent/log", async (req, res) => {
   const { firebaseUid, MealId, FoodId, quantity, unit, mealType, imageUrl } =
     req.body;
   try {
-    const result = await prisma.$transaction(async (tx) => {
-      const user = await tx.user.findUnique({ where: { firebaseUid } });
-      if (!user) throw new Error("User not found");
+    const user = await prisma.user.findUnique({ where: { firebaseUid } });
+    if (!user) return res.status(404).json({ error: "User not found" });
 
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
 
-      const meal = await tx.meal.upsert({
-        where: {
-          userId_name_date: {
-            // needs @@unique in schema
-            userId: user.id,
-            name: mealType,
-            date: today,
-          },
-        },
-        update: {},
-        create: {
+    const meal = await prisma.meal.upsert({
+      where: {
+        userId_name_date: {
           userId: user.id,
           name: mealType,
           date: today,
         },
-      });
-
-      // Add the food item to today's meal
-      const mealItem = await tx.mealItem.create({
-        data: {
-          mealId: meal.id,
-          foodItemId: FoodId,
-          quantity,
-          unit,
-        },
-      });
-
-      return mealItem;
+      },
+      update: {},
+      create: {
+        userId: user.id,
+        name: mealType,
+        date: today,
+      },
     });
 
-    res.status(200).json(result);
+    const mealItem = await prisma.mealItem.create({
+      data: {
+        mealId: meal.id,
+        foodItemId: FoodId,
+        quantity,
+        unit,
+      },
+    });
+
+    res.status(200).json(mealItem);
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Failed to log recent meal" });
@@ -452,60 +446,53 @@ app.post("/api/meals/log", async (req, res) => {
     imageUrl,
   } = req.body;
   try {
-    const result = await prisma.$transaction(async (tx) => {
-      // 1. Get the internal user id from firebaseUid
-      const user = await tx.user.findUnique({
-        where: { firebaseUid },
-      });
-      if (!user) throw new Error("User not found");
+    // 1. Get the internal user id from firebaseUid
+    const user = await prisma.user.findUnique({ where: { firebaseUid } });
+    if (!user) return res.status(404).json({ error: "User not found" });
 
-      // 2. Create or find the food item
-      const food = await tx.foodItem.upsert({
-        where: { name_calories: { name: foodName, calories } }, // needs @@unique in schema
-        update: {},
-        create: {
-          name: foodName,
-          calories,
-          protein,
-          carbs,
-          fat,
-          isCustom: true,
-          imageUri: imageUrl ?? null,
-        },
-      });
+    // 2. Create or find the food item
+    const food = await prisma.foodItem.upsert({
+      where: { name_calories: { name: foodName, calories } },
+      update: {},
+      create: {
+        name: foodName,
+        calories,
+        protein,
+        carbs,
+        fat,
+        isCustom: true,
+        imageUri: imageUrl ?? null,
+      },
+    });
 
-      // 3. Find today's meal of this type or create it
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
+    // 3. Find today's meal of this type or create it
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
 
-      const meal = await tx.meal.upsert({
-        where: {
-          userId_name_date: {
-            // needs @@unique in schema
-            userId: user.id,
-            name: mealType,
-            date: today,
-          },
-        },
-        update: {},
-        create: {
+    const meal = await prisma.meal.upsert({
+      where: {
+        userId_name_date: {
           userId: user.id,
           name: mealType,
           date: today,
         },
-      });
+      },
+      update: {},
+      create: {
+        userId: user.id,
+        name: mealType,
+        date: today,
+      },
+    });
 
-      // 4. Create the MealItem linking meal + food
-      const mealItem = await tx.mealItem.create({
-        data: {
-          mealId: meal.id,
-          foodItemId: food.id,
-          quantity,
-          unit,
-        },
-      });
-
-      return mealItem;
+    // 4. Create the MealItem linking meal + food
+    const result = await prisma.mealItem.create({
+      data: {
+        mealId: meal.id,
+        foodItemId: food.id,
+        quantity,
+        unit,
+      },
     });
 
     res.status(200).json(result);

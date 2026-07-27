@@ -21,6 +21,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { IP } from "../../constants/IP";
 import { useAuth } from "../../services/AuthContext";
 import { logOut } from "../../services/authprovider";
+import { planEvents } from "../../services/planEvents";
 
 const GOALS = ["Lose weight", "Maintain weight", "Gain muscle", "Improve health"];
 const ACTIVITY_LEVELS = [
@@ -233,6 +234,7 @@ export default function Settings() {
       if (res.ok) {
         const data = await res.json();
         setDirty(false);
+        planEvents.emitPlanUpdated(); // tell home screen to re-fetch
         Alert.alert(
           "Profile updated",
           `Your calorie target has been recalculated to ${data.targetCalories} kcal/day.`,
