@@ -3,9 +3,9 @@ type Listener = () => void;
 const listeners = new Set<Listener>();
 
 export const planEvents = {
-  onPlanUpdated(fn: Listener) {
+  onPlanUpdated(fn: Listener): () => void {
     listeners.add(fn);
-    return () => listeners.delete(fn);
+    return () => { listeners.delete(fn); };
   },
   emitPlanUpdated() {
     listeners.forEach((fn) => fn());

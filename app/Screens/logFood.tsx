@@ -159,10 +159,11 @@ function FoodDetailSheet({
     grams: number,
     isRecent: boolean,
     mealType: string,
-  ) => void;
+  ) => Promise<void>;
 }) {
   const [amount, setAmount] = useState("100");
   const [mealType, setMealType] = useState<MealType>("Lunch");
+  const [adding, setAdding] = useState(false);
   const { dark } = useTheme();
 
   const isServingBased = !!item && item.per !== "100g";
@@ -415,8 +416,14 @@ function FoodDetailSheet({
           </View>
           {/* Add button */}
           <TouchableOpacity
-            onPress={() => onAdd(item, Number(amount), isRecent, mealType)}
+            onPress={async () => {
+              if (adding) return;
+              setAdding(true);
+              await onAdd(item, Number(amount), isRecent, mealType);
+              setAdding(false);
+            }}
             activeOpacity={0.85}
+            disabled={adding}
             style={styles.addBtnWrap}
           >
             <LinearGradient
@@ -425,7 +432,11 @@ function FoodDetailSheet({
               end={{ x: 1, y: 1 }}
               style={styles.addBtn}
             >
-              <Text style={styles.addBtnText}>Add to {mealType}</Text>
+              {adding ? (
+                <ActivityIndicator color="#fff" size="small" />
+              ) : (
+                <Text style={styles.addBtnText}>Add to {mealType}</Text>
+              )}
             </LinearGradient>
           </TouchableOpacity>
         </ScrollView>
