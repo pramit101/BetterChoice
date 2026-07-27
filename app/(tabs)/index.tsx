@@ -1,5 +1,6 @@
 import { IP } from "@/constants/IP";
 import { useAuth } from "@/services/AuthContext";
+import { planEvents } from "@/services/planEvents";
 import { useTheme } from "@/services/ThemeContext";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect } from "expo-router";
@@ -680,7 +681,6 @@ export default function HomeScreen() {
   }, [user]);
 
   const fetchPlan = useCallback(async () => {
-    // Only fetch once per session — the plan never changes during normal use
     if (hasFetchedPlan.current) return;
     hasFetchedPlan.current = true;
     setLoading(true);
@@ -688,7 +688,7 @@ export default function HomeScreen() {
       const res = await fetch(`${IP}/api/health-plan/${user?.uid}`);
       const data = await res.json();
       if (res.ok) setPlan(data);
-      else hasFetchedPlan.current = false; // allow retry if server errored
+      else hasFetchedPlan.current = false;
     } catch (e) {
       console.error(e);
       hasFetchedPlan.current = false;
@@ -696,6 +696,14 @@ export default function HomeScreen() {
       setLoading(false);
     }
   }, [user]);
+
+  // Re-fetch plan when user saves updated profile from settings
+  useEffect(() => {
+    return planEvents.onPlanUpdated(() => {
+      hasFetchedPlan.current = false;
+      fetchPlan();
+    });
+  }, [fetchPlan]);
 
   useFocusEffect(
     useCallback(() => {
