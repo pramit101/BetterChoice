@@ -669,9 +669,7 @@ export default function HomeScreen() {
   const fetchWeekSummary = useCallback(async () => {
     if (!user?.uid) return;
     try {
-      const res = await fetch(
-        `${IP}/api/meals/week-summary/${user.uid}`,
-      );
+      const res = await fetch(`${IP}/api/meals/week-summary/${user.uid}`);
       const data = await res.json();
       setWeekSummary(data);
     } catch (e) {
