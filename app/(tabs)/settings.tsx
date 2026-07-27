@@ -4,6 +4,7 @@ import { MotiView } from "moti";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -21,24 +22,7 @@ import { IP } from "../../constants/IP";
 import { useAuth } from "../../services/AuthContext";
 import { logOut } from "../../services/authprovider";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
-type Field = {
-  key: string;
-  label: string;
-  value: string;
-  unit?: string;
-  keyboardType?: "numeric" | "default";
-};
-
-// ─── Constants ────────────────────────────────────────────────────────────────
-
-const GOALS = [
-  "Lose weight",
-  "Maintain weight",
-  "Gain muscle",
-  "Improve health",
-];
+const GOALS = ["Lose weight", "Maintain weight", "Gain muscle", "Improve health"];
 const ACTIVITY_LEVELS = [
   "Sedentary",
   "Lightly active",
@@ -46,8 +30,7 @@ const ACTIVITY_LEVELS = [
   "Very active",
   "Extremely active",
 ];
-
-const API_URL = `${IP}`;
+const GENDERS = ["Male", "Female", "Other"];
 
 // ─── Subcomponents ────────────────────────────────────────────────────────────
 
@@ -59,7 +42,7 @@ function SectionHeader({ label, dark }: { label: string; dark: boolean }) {
   );
 }
 
-function SettingsRow({
+function ProfileRow({
   label,
   value,
   onPress,
@@ -67,7 +50,7 @@ function SettingsRow({
   last,
 }: {
   label: string;
-  value?: string;
+  value: string;
   onPress: () => void;
   dark: boolean;
   last?: boolean;
@@ -76,57 +59,14 @@ function SettingsRow({
     <TouchableOpacity
       onPress={onPress}
       activeOpacity={0.7}
-      style={[
-        styles.row,
-        dark && styles.rowDark,
-        last && { borderBottomWidth: 0 },
-      ]}
+      style={[styles.row, dark && styles.rowDark, last && { borderBottomWidth: 0 }]}
     >
-      <Text style={[styles.rowLabel, dark && styles.rowLabelDark]}>
-        {label}
-      </Text>
+      <Text style={[styles.rowLabel, dark && styles.rowLabelDark]}>{label}</Text>
       <View style={styles.rowRight}>
-        {value ? (
-          <Text style={[styles.rowValue, dark && styles.rowValueDark]}>
-            {value}
-          </Text>
-        ) : null}
+        <Text style={[styles.rowValue, dark && styles.rowValueDark]}>{value || "—"}</Text>
         <Text style={styles.rowChevron}>›</Text>
       </View>
     </TouchableOpacity>
-  );
-}
-
-function DisplaySummary({
-  visible,
-  title,
-  text,
-  dark,
-  onClose,
-}: {
-  visible: boolean;
-  title: string;
-  text: string | undefined;
-  dark: boolean;
-  onClose: () => void;
-}) {
-  return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}
-    >
-      <Pressable style={styles.modalOverlay} onPress={onClose}>
-        <Pressable style={[styles.modalSheet, dark && styles.modalSheetDark]}>
-          <View style={styles.modalHandle} />
-          <Text style={[styles.modalTitle, dark && styles.modalTitleDark]}>
-            {title}
-          </Text>
-          <Text style={{ color: dark ? "white" : "black" }}>{text}</Text>
-        </Pressable>
-      </Pressable>
-    </Modal>
   );
 }
 
@@ -148,45 +88,25 @@ function OptionPicker({
   dark: boolean;
 }) {
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}
-    >
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={styles.modalOverlay} onPress={onClose}>
         <Pressable style={[styles.modalSheet, dark && styles.modalSheetDark]}>
           <View style={styles.modalHandle} />
-          <Text style={[styles.modalTitle, dark && styles.modalTitleDark]}>
-            {title}
-          </Text>
+          <Text style={[styles.modalTitle, dark && styles.modalTitleDark]}>{title}</Text>
           {options.map((opt) => (
             <TouchableOpacity
               key={opt}
-              onPress={() => {
-                onSelect(opt);
-                onClose();
-              }}
+              onPress={() => { onSelect(opt); onClose(); }}
               style={[styles.optionRow, dark && styles.optionRowDark]}
               activeOpacity={0.7}
             >
-              <Text
-                style={[
-                  styles.optionText,
-                  dark && styles.optionTextDark,
-                  selected === opt && styles.optionTextSelected,
-                ]}
-              >
+              <Text style={[styles.optionText, dark && styles.optionTextDark, selected === opt && styles.optionTextSelected]}>
                 {opt}
               </Text>
               {selected === opt && <Text style={styles.optionCheck}>✓</Text>}
             </TouchableOpacity>
           ))}
-          <TouchableOpacity
-            onPress={onClose}
-            style={styles.modalCancel}
-            activeOpacity={0.7}
-          >
+          <TouchableOpacity onPress={onClose} style={styles.modalCancel} activeOpacity={0.7}>
             <Text style={styles.modalCancelText}>Cancel</Text>
           </TouchableOpacity>
         </Pressable>
@@ -195,88 +115,57 @@ function OptionPicker({
   );
 }
 
-// ─── Key fix: never return null, always render Modal ─────────────────────────
 function InputModal({
   visible,
-  field,
+  label,
+  value,
+  unit,
   onSave,
   onClose,
   dark,
 }: {
   visible: boolean;
-  field: Field | null;
-  onSave: (key: string, value: string) => void;
+  label: string;
+  value: string;
+  unit?: string;
+  onSave: (v: string) => void;
   onClose: () => void;
   dark: boolean;
 }) {
-  const [val, setVal] = useState("");
-
-  // Sync val whenever field changes — key fix for stale state
-  useEffect(() => {
-    if (field?.value !== undefined) setVal(field.value);
-  }, [field?.key, field?.value]);
-
-  const handleSave = () => {
-    if (field) onSave(field.key, val);
-    onClose();
-  };
+  const [val, setVal] = useState(value);
+  useEffect(() => { setVal(value); }, [visible]);
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}
-    >
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-      >
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
         <Pressable style={styles.modalOverlay} onPress={onClose}>
-          {/* Inner Pressable stops tap from bubbling up to close overlay */}
           <Pressable style={[styles.modalSheet, dark && styles.modalSheetDark]}>
             <View style={styles.modalHandle} />
-            <Text style={[styles.modalTitle, dark && styles.modalTitleDark]}>
-              Edit {field?.label ?? ""}
-            </Text>
-
+            <Text style={[styles.modalTitle, dark && styles.modalTitleDark]}>Edit {label}</Text>
             <View style={[styles.inputWrap, dark && styles.inputWrapDark]}>
               <TextInput
                 style={[styles.modalInput, dark && styles.modalInputDark]}
                 value={val}
                 onChangeText={setVal}
-                keyboardType={field?.keyboardType ?? "default"}
-                placeholder={`Enter ${field?.label?.toLowerCase() ?? ""}`}
+                keyboardType="numeric"
+                placeholder={`Enter ${label.toLowerCase()}`}
                 placeholderTextColor={dark ? "#4a7a61" : "#7aaa91"}
                 autoFocus={visible}
                 returnKeyType="done"
-                onSubmitEditing={handleSave}
+                onSubmitEditing={() => { onSave(val); onClose(); }}
               />
-              {field?.unit ? (
-                <Text style={styles.inputUnit}>{field.unit}</Text>
-              ) : null}
+              {unit ? <Text style={styles.inputUnit}>{unit}</Text> : null}
             </View>
-
             <TouchableOpacity
-              onPress={handleSave}
+              onPress={() => { onSave(val); onClose(); }}
               activeOpacity={0.85}
               style={styles.modalSaveWrap}
             >
-              <LinearGradient
-                colors={["#2db87a", "#0d3d2b"]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.modalSave}
-              >
-                <Text style={styles.modalSaveText}>Save</Text>
+              <LinearGradient colors={["#2db87a", "#0d3d2b"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.modalSave}>
+                <Text style={styles.modalSaveText}>Done</Text>
               </LinearGradient>
             </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={onClose}
-              style={styles.modalCancel}
-              activeOpacity={0.7}
-            >
+            <TouchableOpacity onPress={onClose} style={styles.modalCancel} activeOpacity={0.7}>
               <Text style={styles.modalCancelText}>Cancel</Text>
             </TouchableOpacity>
           </Pressable>
@@ -285,8 +174,6 @@ function InputModal({
     </Modal>
   );
 }
-
-const GENDERS = ["Male", "Female", "Other"];
 
 // ─── Main Screen ──────────────────────────────────────────────────────────────
 
@@ -297,97 +184,64 @@ export default function Settings() {
 
   const [saving, setSaving] = useState(false);
   const [logoutLoading, setLogoutLoading] = useState(false);
+  const [dirty, setDirty] = useState(false);
 
-  const [age, setAge] = useState<string>(String(profile?.age ?? ""));
-  const [weight, setWeight] = useState<string>(String(profile?.weight ?? ""));
-  const [goal, setGoal] = useState<string>(profile?.goal ?? "");
-  const [height, setHeight] = useState<string>(String(profile?.height ?? ""));
-  const [gender, setGender] = useState<string>(profile?.gender ?? "");
-  const [genderPicker, setGenderPicker] = useState(false);
+  // Local editable state — seeded from profile on mount
+  const [age, setAge] = useState("");
+  const [weight, setWeight] = useState("");
+  const [height, setHeight] = useState("");
+  const [gender, setGender] = useState("");
+  const [goal, setGoal] = useState("");
+  const [activityLevel, setActivityLevel] = useState("");
 
-  const [activityLevel, setActivityLevel] = useState<string>(
-    profile?.activityLevel ?? "",
-  );
-
-  const [inputModal, setInputModal] = useState<{
-    visible: boolean;
-    field: Field | null;
-  }>({
-    visible: false,
-    field: null,
-  });
+  // Modal state
+  const [inputModal, setInputModal] = useState<{ visible: boolean; field: "age" | "weight" | "height" | null }>({ visible: false, field: null });
   const [goalPicker, setGoalPicker] = useState(false);
   const [activityPicker, setActivityPicker] = useState(false);
-  const [summaryShow, setSummary] = useState(false);
-  const [aiReturn, setAiReturn] = useState<string>("");
+  const [genderPicker, setGenderPicker] = useState(false);
+
+  // Fetch fresh profile data directly (AuthContext profile may be partial)
   useEffect(() => {
     if (!user) return;
-
-    let attempts = 0;
-    const maxAttempts = 20;
-
-    const poll = async () => {
-      try {
-        const res = await fetch(
-          `${IP}/api/health-plan/${user.uid}`,
-        );
-
-        if (res.ok) {
-          const data = await res.json();
-          setAiReturn(data.aiResponse);
-          return;
-        }
-
-        // 404 means not ready yet — keep polling
-        if (res.status === 404) {
-          attempts++;
-          if (attempts < maxAttempts) {
-            setTimeout(poll, 2000);
-          } else {
-          }
-          return;
-        }
-      } catch (e) {
-        attempts++;
-        if (attempts < maxAttempts) {
-          setTimeout(poll, 2000);
-        } else {
-        }
-      }
-    };
-
-    poll();
+    fetch(`${IP}/api/user/${user.uid}`)
+      .then((r) => r.json())
+      .then((data) => {
+        setAge(String(data.age ?? ""));
+        setWeight(String(data.weight ?? ""));
+        setHeight(String(data.height ?? ""));
+        setGender(data.gender ?? "");
+        setGoal(data.goal ?? "");
+        setActivityLevel(data.activityLevel ?? "");
+      })
+      .catch(() => {});
   }, [user]);
 
-  const openInput = (field: Field) => setInputModal({ visible: true, field });
-
-  const handleSaveField = (key: string, value: string) => {
-    if (key === "age") setAge(value);
-    if (key === "weight") setWeight(value);
-    if (key === "height") setHeight(value);
+  const markDirty = (setter: (v: string) => void) => (v: string) => {
+    setter(v);
+    setDirty(true);
   };
 
   const handleSaveAll = async () => {
     if (!user) return;
     setSaving(true);
     try {
-      await fetch(`${API_URL}/api/onboarding`, {
-        method: "POST",
+      const res = await fetch(`${IP}/api/profile/${user.uid}`, {
+        method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          firebaseUid: user.uid,
-          email: user.email,
-          name: user.displayName ?? "",
-          age: Number(age),
-          weight: Number(weight),
-          goal,
-          activityLevel,
-          gender,
-          height: Number(height),
-        }),
+        body: JSON.stringify({ age, weight, height, gender, goal, activityLevel }),
       });
-    } catch (e) {
-      console.error(e);
+      if (res.ok) {
+        const data = await res.json();
+        setDirty(false);
+        Alert.alert(
+          "Profile updated",
+          `Your calorie target has been recalculated to ${data.targetCalories} kcal/day.`,
+        );
+      } else {
+        Alert.alert("Error", "Failed to save. Please try again.");
+      }
+    } catch {
+      Alert.alert("Error", "Network error. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -399,11 +253,15 @@ export default function Settings() {
     setLogoutLoading(false);
   };
 
+  const activeField = inputModal.field;
+  const fieldMeta: Record<string, { label: string; value: string; unit: string; setter: (v: string) => void }> = {
+    age:    { label: "Age",    value: age,    unit: "yrs", setter: markDirty(setAge) },
+    weight: { label: "Weight", value: weight, unit: "kg",  setter: markDirty(setWeight) },
+    height: { label: "Height", value: height, unit: "cm",  setter: markDirty(setHeight) },
+  };
+
   return (
-    <SafeAreaView
-      style={[styles.root, dark && styles.rootDark]}
-      edges={["top"]}
-    >
+    <SafeAreaView style={[styles.root, dark && styles.rootDark]} edges={["top"]}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scroll}
@@ -416,32 +274,22 @@ export default function Settings() {
           transition={{ type: "timing", duration: 500 }}
           style={styles.header}
         >
-          <View style={styles.header}>
-            <LinearGradient
-              colors={["#2db87a", "#0d3d2b"]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.avatar}
-            >
-              <Text style={styles.avatarText}>
-                {(user?.displayName ?? user?.email ?? "U")[0].toUpperCase()}
-              </Text>
-            </LinearGradient>
-            <View>
-              <Text style={[styles.headerName, dark && styles.textDark]}>
-                {user?.displayName ?? "Your Profile"}
-              </Text>
-              <Text style={styles.headerEmail}>{user?.email}</Text>
-            </View>
-          </View>
-          <TouchableOpacity
-            onPress={() => {
-              setSummary(true);
-            }}
-            className="bg-green-800 mb-5 rounded-xl"
+          <LinearGradient
+            colors={["#2db87a", "#0d3d2b"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.avatar}
           >
-            <Text className="text-xs color-white p-2">Your Summary</Text>
-          </TouchableOpacity>
+            <Text style={styles.avatarText}>
+              {(user?.displayName ?? user?.email ?? "U")[0].toUpperCase()}
+            </Text>
+          </LinearGradient>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.headerName, dark && styles.textDark]}>
+              {user?.displayName ?? "Your Profile"}
+            </Text>
+            <Text style={styles.headerEmail}>{user?.email}</Text>
+          </View>
         </MotiView>
 
         {/* Appearance */}
@@ -452,23 +300,17 @@ export default function Settings() {
         >
           <SectionHeader label="APPEARANCE" dark={dark} />
           <View style={[styles.card, dark && styles.cardDark]}>
-            <View style={[styles.row, { borderBottomWidth: 0 }]}>
-              <Text style={[styles.rowLabel, dark && styles.rowLabelDark]}>
-                Use system default
-              </Text>
+            <View style={[styles.row, { borderBottomWidth: 1, borderBottomColor: "rgba(45,184,122,0.08)" }]}>
+              <Text style={[styles.rowLabel, dark && styles.rowLabelDark]}>Use system default</Text>
               <Switch
                 value={usingSystemTheme}
-                onValueChange={(enabled) =>
-                  setMode(enabled ? "system" : dark ? "dark" : "light")
-                }
+                onValueChange={(enabled) => setMode(enabled ? "system" : dark ? "dark" : "light")}
                 trackColor={{ false: "rgba(45,184,122,0.2)", true: "#2db87a" }}
                 thumbColor="#fff"
               />
             </View>
             <View style={[styles.row, { borderBottomWidth: 0 }]}>
-              <Text style={[styles.rowLabel, dark && styles.rowLabelDark]}>
-                Dark mode
-              </Text>
+              <Text style={[styles.rowLabel, dark && styles.rowLabelDark]}>Dark mode</Text>
               <Switch
                 value={dark}
                 onValueChange={(val) => setMode(val ? "dark" : "light")}
@@ -488,61 +330,37 @@ export default function Settings() {
         >
           <SectionHeader label="YOUR PROFILE" dark={dark} />
           <View style={[styles.card, dark && styles.cardDark]}>
-            <SettingsRow
+            <ProfileRow
               label="Age"
               value={age ? `${age} yrs` : "—"}
-              onPress={() =>
-                openInput({
-                  key: "age",
-                  label: "Age",
-                  value: age,
-                  unit: "yrs",
-                  keyboardType: "numeric",
-                })
-              }
+              onPress={() => setInputModal({ visible: true, field: "age" })}
               dark={dark}
             />
-            <SettingsRow
+            <ProfileRow
               label="Weight"
               value={weight ? `${weight} kg` : "—"}
-              onPress={() =>
-                openInput({
-                  key: "weight",
-                  label: "Weight",
-                  value: weight,
-                  unit: "kg",
-                  keyboardType: "numeric",
-                })
-              }
+              onPress={() => setInputModal({ visible: true, field: "weight" })}
               dark={dark}
             />
-            <SettingsRow
+            <ProfileRow
               label="Height"
               value={height ? `${height} cm` : "—"}
-              onPress={() =>
-                openInput({
-                  key: "height",
-                  label: "Height",
-                  value: height,
-                  unit: "cm",
-                  keyboardType: "numeric",
-                })
-              }
+              onPress={() => setInputModal({ visible: true, field: "height" })}
               dark={dark}
             />
-            <SettingsRow
+            <ProfileRow
               label="Gender"
               value={gender || "—"}
               onPress={() => setGenderPicker(true)}
               dark={dark}
             />
-            <SettingsRow
+            <ProfileRow
               label="Goal"
               value={goal || "—"}
               onPress={() => setGoalPicker(true)}
               dark={dark}
             />
-            <SettingsRow
+            <ProfileRow
               label="Activity level"
               value={activityLevel || "—"}
               onPress={() => setActivityPicker(true)}
@@ -550,35 +368,28 @@ export default function Settings() {
               last
             />
           </View>
-          <OptionPicker
-            visible={genderPicker}
-            title="Select gender"
-            options={GENDERS}
-            selected={gender}
-            onSelect={setGender}
-            onClose={() => setGenderPicker(false)}
-            dark={dark}
-          />
 
-          <TouchableOpacity
-            onPress={handleSaveAll}
-            disabled={saving}
-            activeOpacity={0.85}
-            style={styles.saveBtnWrap}
-          >
-            <LinearGradient
-              colors={["#2db87a", "#0d3d2b"]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.saveBtn}
+          {dirty && (
+            <TouchableOpacity
+              onPress={handleSaveAll}
+              disabled={saving}
+              activeOpacity={0.85}
+              style={styles.saveBtnWrap}
             >
-              {saving ? (
-                <ActivityIndicator color="#fff" />
-              ) : (
-                <Text style={styles.saveBtnText}>Save changes</Text>
-              )}
-            </LinearGradient>
-          </TouchableOpacity>
+              <LinearGradient
+                colors={["#2db87a", "#0d3d2b"]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.saveBtn}
+              >
+                {saving ? (
+                  <ActivityIndicator color="#fff" />
+                ) : (
+                  <Text style={styles.saveBtnText}>Save & recalculate targets</Text>
+                )}
+              </LinearGradient>
+            </TouchableOpacity>
+          )}
         </MotiView>
 
         {/* Account */}
@@ -607,19 +418,25 @@ export default function Settings() {
         <Text style={styles.version}>BetterChoice · v1.0.0</Text>
       </ScrollView>
 
-      {/* Modals — outside ScrollView so keyboard works correctly */}
-      <DisplaySummary
-        visible={summaryShow}
-        title="Your Summary"
-        text={aiReturn}
-        onClose={() => setSummary(false)}
-        dark={dark}
-      />
-      <InputModal
-        visible={inputModal.visible}
-        field={inputModal.field}
-        onSave={handleSaveField}
-        onClose={() => setInputModal({ visible: false, field: null })}
+      {/* Modals */}
+      {activeField && fieldMeta[activeField] && (
+        <InputModal
+          visible={inputModal.visible}
+          label={fieldMeta[activeField].label}
+          value={fieldMeta[activeField].value}
+          unit={fieldMeta[activeField].unit}
+          onSave={fieldMeta[activeField].setter}
+          onClose={() => setInputModal({ visible: false, field: null })}
+          dark={dark}
+        />
+      )}
+      <OptionPicker
+        visible={genderPicker}
+        title="Select gender"
+        options={GENDERS}
+        selected={gender}
+        onSelect={(v) => { markDirty(setGender)(v); }}
+        onClose={() => setGenderPicker(false)}
         dark={dark}
       />
       <OptionPicker
@@ -627,7 +444,7 @@ export default function Settings() {
         title="Select goal"
         options={GOALS}
         selected={goal}
-        onSelect={setGoal}
+        onSelect={(v) => { markDirty(setGoal)(v); }}
         onClose={() => setGoalPicker(false)}
         dark={dark}
       />
@@ -636,7 +453,7 @@ export default function Settings() {
         title="Activity level"
         options={ACTIVITY_LEVELS}
         selected={activityLevel}
-        onSelect={setActivityLevel}
+        onSelect={(v) => { markDirty(setActivityLevel)(v); }}
         onClose={() => setActivityPicker(false)}
         dark={dark}
       />
@@ -654,7 +471,6 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     gap: 14,
     marginBottom: 28,
     marginTop: 8,
@@ -699,10 +515,7 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     elevation: 2,
   },
-  cardDark: {
-    backgroundColor: "#0f2018",
-    borderColor: "rgba(45,184,122,0.15)",
-  },
+  cardDark: { backgroundColor: "#0f2018", borderColor: "rgba(45,184,122,0.15)" },
 
   row: {
     flexDirection: "row",
@@ -731,26 +544,13 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     elevation: 4,
   },
-  saveBtn: {
-    paddingVertical: 15,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  saveBtn: { paddingVertical: 15, alignItems: "center", justifyContent: "center" },
   saveBtnText: { color: "#fff", fontSize: 15, fontWeight: "600" },
 
   logoutText: { fontSize: 15, fontWeight: "600", color: "#e05555" },
-  version: {
-    textAlign: "center",
-    fontSize: 12,
-    color: "#7aaa91",
-    marginTop: 8,
-  },
+  version: { textAlign: "center", fontSize: 12, color: "#7aaa91", marginTop: 8 },
 
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.4)",
-    justifyContent: "flex-end",
-  },
+  modalOverlay: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" },
   modalSheet: {
     backgroundColor: "#fff",
     borderTopLeftRadius: 28,
@@ -767,12 +567,7 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     marginBottom: 20,
   },
-  modalTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: "#0a2318",
-    marginBottom: 20,
-  },
+  modalTitle: { fontSize: 18, fontWeight: "600", color: "#0a2318", marginBottom: 20 },
   modalTitleDark: { color: "#e0f5ec" },
 
   inputWrap: {
@@ -785,10 +580,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     marginBottom: 16,
   },
-  inputWrapDark: {
-    backgroundColor: "#0a1a10",
-    borderColor: "rgba(45,184,122,0.25)",
-  },
+  inputWrapDark: { backgroundColor: "#0a1a10", borderColor: "rgba(45,184,122,0.25)" },
   modalInput: { flex: 1, paddingVertical: 14, fontSize: 16, color: "#0a2318" },
   modalInputDark: { color: "#e0f5ec" },
   inputUnit: { fontSize: 14, color: "#7aaa91", marginLeft: 4 },

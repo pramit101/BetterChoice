@@ -40,7 +40,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const fetchProfile = async (u: User) => {
     try {
       // Added :3000 assuming your Express server runs on that port
-      const response = await fetch(`http://${IP}:3000/api/user/${u.uid}`);
+      const response = await fetch(`${IP}/api/user/${u.uid}`);
       if (response.status === 404) {
         // New user — not in DB yet, not a server error
         setProfile({ isOnboarded: false });

@@ -215,6 +215,65 @@ app.get("/api/user/:firebaseUid", async (req, res) => {
   }
 });
 
+// ── Profile update (recalculates health plan) ─────────────────────────────────
+app.put("/api/profile/:firebaseUid", async (req, res) => {
+  const { firebaseUid } = req.params;
+  const { age, weight, goal, activityLevel, gender, height } = req.body;
+
+  try {
+    const user = await prisma.user.findUnique({ where: { firebaseUid } });
+    if (!user) return res.status(404).json({ error: "User not found" });
+
+    await prisma.profile.update({
+      where: { userId: user.id },
+      data: {
+        age: age !== undefined ? Number(age) : undefined,
+        weight: weight !== undefined ? Number(weight) : undefined,
+        goal: goal ?? undefined,
+        activityLevel: activityLevel ?? undefined,
+        gender: gender ?? undefined,
+        height: height !== undefined ? Number(height) : undefined,
+      },
+    });
+
+    // Regenerate health plan with updated profile
+    const updatedProfile = await prisma.profile.findUnique({
+      where: { userId: user.id },
+    });
+
+    const model = genAI.getGenerativeModel({ model: "models/gemini-2.5-flash" });
+    const prompt = generateMealPlanPrompt(updatedProfile);
+    const result = await model.generateContent(prompt);
+    const cleanJson = result.response.text().replace(/```json|```/g, "").trim();
+    const plan = JSON.parse(cleanJson);
+
+    await prisma.healthPlan.upsert({
+      where: { userId: user.id },
+      update: {
+        targetCalories: Number(plan.targetCalories),
+        targetProtein: Number(plan.targetProtein),
+        targetCarb: Number(plan.targetCarb),
+        targetFat: Number(plan.targetFat),
+        aiPlanDetails: plan,
+        generatedAt: new Date(),
+      },
+      create: {
+        userId: user.id,
+        targetCalories: Number(plan.targetCalories),
+        targetProtein: Number(plan.targetProtein),
+        targetCarb: Number(plan.targetCarb),
+        targetFat: Number(plan.targetFat),
+        aiPlanDetails: plan,
+      },
+    });
+
+    res.json({ ok: true, targetCalories: plan.targetCalories });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Failed to update profile" });
+  }
+});
+
 // Food based search and homescreen server-side starts here
 
 app.get("/api/food/search", async (req, res) => {
