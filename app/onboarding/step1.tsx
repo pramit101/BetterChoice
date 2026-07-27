@@ -192,7 +192,7 @@ export default function OnboardingStep1() {
 
     router.push("/onboarding/step2");
     try {
-      const response = await fetch(`http://${IP}:3000/api/onboarding`, {
+      const response = await fetch(`${IP}/api/onboarding`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

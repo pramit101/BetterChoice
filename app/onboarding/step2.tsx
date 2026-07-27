@@ -72,7 +72,7 @@ export default function OnboardingStep2() {
     const poll = async () => {
       try {
         const res = await fetch(
-          `http://${IP}:3000/api/health-plan/${user.uid}`,
+          `${IP}/api/health-plan/${user.uid}`,
         );
 
         if (res.ok) {
@@ -115,7 +115,7 @@ export default function OnboardingStep2() {
     setCompleting(true);
     try {
       const response = await fetch(
-        `http://${IP}:3000/api/complete-onboarding/${user?.uid}`,
+        `${IP}/api/complete-onboarding/${user?.uid}`,
         { method: "POST" },
       );
       if (response.ok) {

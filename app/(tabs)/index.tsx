@@ -403,7 +403,7 @@ function MealSectionCard({
     if (!selectedItem) return;
     setDeleting(true);
     try {
-      await fetch(`http://${IP}:3000/api/meals/item/${selectedItem.MealId}`, {
+      await fetch(`${IP}/api/meals/item/${selectedItem.MealId}`, {
         method: "DELETE",
       });
       setSelectedItem(null);
@@ -627,7 +627,7 @@ export default function HomeScreen() {
   const fetchTodaysExercise = useCallback(async () => {
     if (!user?.uid) return;
     try {
-      const res = await fetch(`http://${IP}:3000/exercise/${user.uid}`);
+      const res = await fetch(`${IP}/exercise/${user.uid}`);
       const data = await res.json();
       if (!res.ok) return;
       const total =
@@ -652,8 +652,8 @@ export default function HomeScreen() {
       if (!user?.uid) return;
       const isToday = date === todayStr;
       const url = isToday
-        ? `http://${IP}:3000/api/meals/today/${user.uid}`
-        : `http://${IP}:3000/api/meals/date/${user.uid}/${date}`;
+        ? `${IP}/api/meals/today/${user.uid}`
+        : `${IP}/api/meals/date/${user.uid}/${date}`;
       try {
         const res = await fetch(url);
         const data = await res.json();
@@ -670,7 +670,7 @@ export default function HomeScreen() {
     if (!user?.uid) return;
     try {
       const res = await fetch(
-        `http://${IP}:3000/api/meals/week-summary/${user.uid}`,
+        `${IP}/api/meals/week-summary/${user.uid}`,
       );
       const data = await res.json();
       setWeekSummary(data);
@@ -685,7 +685,7 @@ export default function HomeScreen() {
     hasFetchedPlan.current = true;
     setLoading(true);
     try {
-      const res = await fetch(`http://${IP}:3000/api/health-plan/${user?.uid}`);
+      const res = await fetch(`${IP}/api/health-plan/${user?.uid}`);
       const data = await res.json();
       if (res.ok) setPlan(data);
       else hasFetchedPlan.current = false; // allow retry if server errored
@@ -774,7 +774,7 @@ export default function HomeScreen() {
       return;
     }
     try {
-      const res = await fetch(`http://${IP}:3000/saveExercise`, {
+      const res = await fetch(`${IP}/saveExercise`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ firebaseUid: user.uid, burned: n }),
