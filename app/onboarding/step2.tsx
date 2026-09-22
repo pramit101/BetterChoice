@@ -6,6 +6,7 @@ import { MotiText, MotiView } from "moti";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Image,
   Platform,
   ScrollView,
   StyleSheet,
@@ -73,9 +74,7 @@ export default function OnboardingStep2() {
 
     const poll = async () => {
       try {
-        const res = await fetch(
-          `${IP}/api/health-plan/${user.uid}`,
-        );
+        const res = await fetch(`${IP}/api/health-plan/${user.uid}`);
 
         if (res.ok) {
           const data = await res.json();
@@ -156,7 +155,10 @@ export default function OnboardingStep2() {
               colors={[COLORS.primary, COLORS.primaryDeep]}
               style={styles.pulseInner}
             >
-              <Text style={styles.pulseEmoji}>🌿</Text>
+              <Image
+                source={require("@/assets/images/icon.png")}
+                style={styles.pulseEmoji}
+              />
             </LinearGradient>
           </MotiView>
 
@@ -208,7 +210,10 @@ export default function OnboardingStep2() {
 
   // ── Plan display ───────────────────────────────────────────────────────────
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: darkBg }]} edges={["top"]}>
+    <SafeAreaView
+      style={[styles.container, { backgroundColor: darkBg }]}
+      edges={["top"]}
+    >
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
@@ -270,8 +275,12 @@ export default function OnboardingStep2() {
               </Svg>
             </LinearGradient>
           </MotiView>
-          <Text style={[styles.title, { color: COLORS.primary }]}>Your Plan is Ready</Text>
-          <Text style={[styles.subtitle, { color: darkTextLight }]}>Powered by Gemini 2.5 Flash</Text>
+          <Text style={[styles.title, { color: COLORS.primary }]}>
+            Your Plan is Ready
+          </Text>
+          <Text style={[styles.subtitle, { color: darkTextLight }]}>
+            Powered by Gemini 2.5 Flash
+          </Text>
         </MotiView>
 
         {/* Macro cards */}
@@ -281,13 +290,40 @@ export default function OnboardingStep2() {
           transition={{ type: "timing", duration: 600, delay: 150 }}
           style={styles.macroRow}
         >
-          <MacroCard label="Calories" value={`${plan?.targetCalories}`} unit="kcal" color="#2db87a" delay={0} dark={dark} />
-          <MacroCard label="Protein" value={`${plan?.targetProtein}`} unit="g" color="#5b8dee" delay={100} dark={dark} />
+          <MacroCard
+            label="Calories"
+            value={`${plan?.targetCalories}`}
+            unit="kcal"
+            color="#2db87a"
+            delay={0}
+            dark={dark}
+          />
+          <MacroCard
+            label="Protein"
+            value={`${plan?.targetProtein}`}
+            unit="g"
+            color="#5b8dee"
+            delay={100}
+            dark={dark}
+          />
           {plan?.targetCarb && (
-            <MacroCard label="Carbs" value={`${plan.targetCarb}`} unit="g" color="#f6a623" delay={200} dark={dark} />
+            <MacroCard
+              label="Carbs"
+              value={`${plan.targetCarb}`}
+              unit="g"
+              color="#f6a623"
+              delay={200}
+              dark={dark}
+            />
           )}
           {plan?.targetFat && (
-            <MacroCard label="Fat" value={`${plan.targetFat}`} unit="g" color="#e05555" delay={300} dark={dark}
+            <MacroCard
+              label="Fat"
+              value={`${plan.targetFat}`}
+              unit="g"
+              color="#e05555"
+              delay={300}
+              dark={dark}
             />
           )}
         </MotiView>
@@ -298,10 +334,15 @@ export default function OnboardingStep2() {
             from={{ opacity: 0, translateY: 16 }}
             animate={{ opacity: 1, translateY: 0 }}
             transition={{ type: "timing", duration: 600, delay: 300 }}
-            style={[styles.card, { backgroundColor: darkCard, borderColor: darkBorder }]}
+            style={[
+              styles.card,
+              { backgroundColor: darkCard, borderColor: darkBorder },
+            ]}
           >
             <Text style={styles.cardTitle}>Your AI Summary</Text>
-            <Text style={[styles.cardBody, { color: darkText }]}>{plan.aiResponse}</Text>
+            <Text style={[styles.cardBody, { color: darkText }]}>
+              {plan.aiResponse}
+            </Text>
           </MotiView>
         )}
 
@@ -310,7 +351,10 @@ export default function OnboardingStep2() {
             from={{ opacity: 0, translateY: 16 }}
             animate={{ opacity: 1, translateY: 0 }}
             transition={{ type: "timing", duration: 600, delay: 400 }}
-            style={[styles.card, { backgroundColor: darkCard, borderColor: darkBorder }]}
+            style={[
+              styles.card,
+              { backgroundColor: darkCard, borderColor: darkBorder },
+            ]}
           >
             <Text style={styles.cardTitle}>Recommendations</Text>
             {plan.tips.map((tip, i) => (
@@ -327,13 +371,23 @@ export default function OnboardingStep2() {
             from={{ opacity: 0, translateY: 16 }}
             animate={{ opacity: 1, translateY: 0 }}
             transition={{ type: "timing", duration: 600, delay: 500 }}
-            style={[styles.card, { backgroundColor: darkCard, borderColor: darkBorder }]}
+            style={[
+              styles.card,
+              { backgroundColor: darkCard, borderColor: darkBorder },
+            ]}
           >
             <Text style={styles.cardTitle}>Meal Ideas</Text>
             {plan.mealSuggestions.map((meal, i) => (
-              <View key={i} style={[styles.mealRow, { borderBottomColor: darkBorder }]}>
-                <Text style={[styles.mealName, { color: darkText }]}>{meal.meal}</Text>
-                <Text style={[styles.mealDesc, { color: darkTextLight }]}>{meal.description}</Text>
+              <View
+                key={i}
+                style={[styles.mealRow, { borderBottomColor: darkBorder }]}
+              >
+                <Text style={[styles.mealName, { color: darkText }]}>
+                  {meal.meal}
+                </Text>
+                <Text style={[styles.mealDesc, { color: darkTextLight }]}>
+                  {meal.description}
+                </Text>
               </View>
             ))}
           </MotiView>
@@ -347,7 +401,10 @@ export default function OnboardingStep2() {
         from={{ opacity: 0, translateY: 20 }}
         animate={{ opacity: 1, translateY: 0 }}
         transition={{ type: "spring", delay: 600 }}
-        style={[styles.footer, { backgroundColor: darkBg, borderTopColor: darkBorder }]}
+        style={[
+          styles.footer,
+          { backgroundColor: darkBg, borderTopColor: darkBorder },
+        ]}
       >
         <TouchableOpacity
           onPress={handleContinue}
@@ -396,12 +453,27 @@ function MacroCard({
       transition={{ type: "spring", delay }}
       style={[
         styles.macroCard,
-        { borderTopColor: color, borderTopWidth: 3, backgroundColor: dark ? "#0f2018" : COLORS.white },
+        {
+          borderTopColor: color,
+          borderTopWidth: 3,
+          backgroundColor: dark ? "#0f2018" : COLORS.white,
+        },
       ]}
     >
       <Text style={[styles.macroValue, { color }]}>{value}</Text>
-      <Text style={[styles.macroUnit, { color: dark ? "#4a7a61" : COLORS.textLight }]}>{unit}</Text>
-      <Text style={[styles.macroLabel, { color: dark ? "#c8edd8" : COLORS.text }]}>{label}</Text>
+      <Text
+        style={[
+          styles.macroUnit,
+          { color: dark ? "#4a7a61" : COLORS.textLight },
+        ]}
+      >
+        {unit}
+      </Text>
+      <Text
+        style={[styles.macroLabel, { color: dark ? "#c8edd8" : COLORS.text }]}
+      >
+        {label}
+      </Text>
     </MotiView>
   );
 }
@@ -435,7 +507,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  pulseEmoji: { fontSize: 40 },
+  pulseEmoji: {
+    width: 76,
+    height: 76,
+    resizeMode: "contain",
+    borderRadius: 50,
+    overflow: "hidden",
+  },
   loadingMsg: {
     fontSize: 18,
     fontWeight: "600",
