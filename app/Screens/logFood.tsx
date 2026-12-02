@@ -661,9 +661,13 @@ function AIPhotoModal({
       const imageUrl = await uploadMealImage(base64, user?.uid ?? "unknown");
 
       // Send to Gemini for analysis
+      const idToken = await user?.getIdToken();
       const res = await fetch(`${IP}/api/food/analyse-photo`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${idToken}`,
+        },
         body: JSON.stringify({ imageBase64: base64, imageUrl }),
       });
 

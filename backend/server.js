@@ -4,7 +4,17 @@ import * as dotenv from "dotenv";
 import express from "express";
 import { generateMealPlanPrompt, imagePrompt } from "./ai.ts";
 import customFoods from "./customFoods.js";
+import { requireAuth } from "./services/auth.js";
+import {
+  handleRevenueCatEvent,
+  isAuthorizedWebhook,
+} from "./services/revenuecat.js";
 import prisma from "./services/db.js"; // Your Prisma client file
+import {
+  consumeScan,
+  getScanQuota,
+  refundScan,
+} from "./services/entitlements.js";
 
 dotenv.config();
 
@@ -348,10 +358,33 @@ app.get("/api/food/search", async (req, res) => {
   res.json([...customMatches, ...results]);
 });
 
-app.post("/api/food/analyse-photo", async (req, res) => {
+app.post("/api/food/analyse-photo", requireAuth, async (req, res) => {
   const { imageBase64 } = req.body;
+  const { firebaseUid } = req;
 
-  if (imageBase64) {
+  if (!imageBase64) {
+    return res.status(400).json({
+      message: "Image not supplied / Field to receive image",
+    });
+  }
+
+  let scan;
+  try {
+    const user = await prisma.user.findUnique({ where: { firebaseUid } });
+    if (!user) return res.status(404).json({ message: "User not found" });
+    scan = await consumeScan(user.id);
+  } catch (error) {
+    console.error("Error checking scan quota:", error);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+
+  const { allowed, scanId, quota } = scan;
+  if (!allowed) {
+    // 402 tells the client to show the paywall (FREE) or the monthly cap (PREMIUM)
+    return res.status(402).json({ error: "scan_limit_reached", quota });
+  }
+
+  try {
     console.log("Generating AI Food analysis");
 
     const model = genAI.getGenerativeModel({
@@ -380,13 +413,46 @@ app.post("/api/food/analyse-photo", async (req, res) => {
       note: response.note,
       per: "1 serving",
       source: "ai",
+      quota,
     };
 
     return res.status(200).json(FinalResult);
-  } else {
-    res.status(400).json({
-      message: "Image not supplied / Field to receive image",
-    });
+  } catch (error) {
+    console.error("AI food analysis failed:", error);
+    await refundScan(scanId);
+    return res.status(500).json({ error: "AI analysis failed" });
+  }
+});
+
+// ── RevenueCat webhook ────────────────────────────────────────────────────────
+// RevenueCat retries on any non-2xx, so only fail when a retry could help.
+app.post("/api/webhooks/revenuecat", async (req, res) => {
+  if (!isAuthorizedWebhook(req)) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+
+  try {
+    const result = await handleRevenueCatEvent(req.body?.event);
+    console.log(`RevenueCat ${req.body?.event?.id}: ${result}`);
+    res.status(200).json({ result });
+  } catch (error) {
+    console.error("RevenueCat webhook failed:", error);
+    res.status(500).json({ error: "Webhook processing failed" });
+  }
+});
+
+// ── Subscription / AI scan quota ──────────────────────────────────────────────
+app.get("/api/subscription", requireAuth, async (req, res) => {
+  const { firebaseUid } = req;
+
+  try {
+    const user = await prisma.user.findUnique({ where: { firebaseUid } });
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    res.status(200).json(await getScanQuota(user.id));
+  } catch (error) {
+    console.error("Error fetching subscription:", error);
+    res.status(500).json({ error: "Internal server error" });
   }
 });
 

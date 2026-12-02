@@ -7,17 +7,19 @@ datasource db {
 }
 
 model User {
-  id          String      @id @default(uuid())
-  firebaseUid String      @unique
-  email       String      @unique
-  name        String?
-  onboarded   Boolean     @default(false)
-  createdAt   DateTime    @default(now())
-  pushToken   String?
-  exercises   Exercise[]
-  healthPlan  HealthPlan?
-  meals       Meal[]
-  profile     Profile?
+  id           String        @id @default(uuid())
+  firebaseUid  String        @unique
+  email        String        @unique
+  name         String?
+  onboarded    Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  pushToken    String?
+  exercises    Exercise[]
+  healthPlan   HealthPlan?
+  meals        Meal[]
+  profile      Profile?
+  subscription Subscription?
+  aiScans      AiScan[]
 }
 
 model Profile {
@@ -96,4 +98,64 @@ model MealItem {
   unit       String
   foodItem   FoodItem @relation(fields: [foodItemId], references: [id])
   meal       Meal     @relation(fields: [mealId], references: [id])
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  IN_GRACE_PERIOD
+  BILLING_ISSUE
+  CANCELLED
+  EXPIRED
+}
+
+enum BillingPeriod {
+  MONTHLY
+  YEARLY
+}
+
+enum PaymentProvider {
+  APP_STORE
+  PLAY_STORE
+  STRIPE
+  /// Premium granted for free from the RevenueCat dashboard
+  PROMOTIONAL
+  /// RevenueCat's Test Store (no real money)
+  TEST_STORE
+}
+
+enum ScanTier {
+  FREE
+  PREMIUM
+}
+
+/// One row per user who has ever subscribed. No row = free user.
+/// Kept in sync by the payment provider's webhook; the server decides
+/// entitlement from `status` + `currentPeriodEnd`, never from the client.
+model Subscription {
+  id                 String             @id @default(uuid())
+  userId             String             @unique
+  status             SubscriptionStatus
+  billingPeriod      BillingPeriod
+  provider           PaymentProvider
+  productId          String
+  /// Store/processor id for the subscription chain (e.g. Apple originalTransactionId, Stripe sub id).
+  providerRef        String             @unique
+  currentPeriodStart DateTime
+  currentPeriodEnd   DateTime
+  willRenew          Boolean            @default(true)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  user               User               @relation(fields: [userId], references: [id])
+}
+
+/// Usage log for AI photo scans. Free quota counts FREE-tier rows ever;
+/// premium quota counts PREMIUM-tier rows in the current calendar month (UTC).
+model AiScan {
+  id        String   @id @default(uuid())
+  userId    String
+  tier      ScanTier
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@index([userId, tier, createdAt])
 }
