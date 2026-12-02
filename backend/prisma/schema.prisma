@@ -1,5 +1,5 @@
 generator client {
-  provider      = "prisma-client-js"
+  provider = "prisma-client-js"
 }
 
 datasource db {
@@ -14,26 +14,26 @@ model User {
   onboarded   Boolean     @default(false)
   createdAt   DateTime    @default(now())
   pushToken   String?
+  exercises   Exercise[]
   healthPlan  HealthPlan?
   meals       Meal[]
   profile     Profile?
-  exercises    Exercise[]
 }
 
 model Profile {
-  id            String   @id @default(uuid())
-  userId        String   @unique
+  id            String    @id @default(uuid())
+  userId        String    @unique
   age           Int
   weight        Float?
   goal          String
   activityLevel String
-  updatedAt     DateTime @updatedAt
+  updatedAt     DateTime  @updatedAt
   gender        String?
   height        Float?
-  targetData    DateTime?
-  Lose          Float?
   Gain          Float?
-  user          User     @relation(fields: [userId], references: [id])
+  Lose          Float?
+  targetData    DateTime?
+  user          User      @relation(fields: [userId], references: [id])
 }
 
 model HealthPlan {
@@ -57,10 +57,10 @@ model FoodItem {
   carbs     Int?
   barcode   String?    @unique
   isCustom  Boolean    @default(false)
-  imageUri  String? 
+  imageUri  String?
   mealItems MealItem[]
 
-  @@unique([name, calories]) 
+  @@unique([name, calories])
 }
 
 model Exercise {
@@ -80,12 +80,12 @@ model Meal {
   id        String     @id @default(uuid())
   userId    String
   name      String
-  date      DateTime @default(now())
   createdAt DateTime   @default(now())
+  date      DateTime   @default(now())
   user      User       @relation(fields: [userId], references: [id])
   items     MealItem[]
 
-  @@unique([userId, name, date]) 
+  @@unique([userId, name, date])
 }
 
 model MealItem {

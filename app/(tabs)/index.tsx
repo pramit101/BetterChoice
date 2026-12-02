@@ -1,5 +1,6 @@
 import { IP } from "@/constants/IP";
 import { useAuth } from "@/services/AuthContext";
+import { spring, timing } from "@/services/moti";
 import { planEvents } from "@/services/planEvents";
 import { useTheme } from "@/services/ThemeContext";
 import { LinearGradient } from "expo-linear-gradient";
@@ -206,7 +207,7 @@ function WeekCalendar({
     <MotiView
       from={{ opacity: 0, translateY: -8 }}
       animate={{ opacity: 1, translateY: 0 }}
-      transition={{ type: "timing", duration: 400 }}
+      transition={timing(400, 100)}
       style={[styles.calendarCard, dark && styles.calendarCardDark]}
     >
       <ScrollView
@@ -430,7 +431,7 @@ function MealSectionCard({
     <MotiView
       from={{ opacity: 0, translateY: 12 }}
       animate={{ opacity: 1, translateY: 0 }}
-      transition={{ type: "timing", duration: 400, delay: index * 80 }}
+      transition={timing(400, 100)}
       style={[styles.mealSection, dark && styles.mealSectionDark]}
     >
       <TouchableOpacity
@@ -697,10 +698,11 @@ export default function HomeScreen() {
 
   // Re-fetch plan when user saves updated profile from settings
   useEffect(() => {
-    return planEvents.onPlanUpdated(() => {
+    const unsubscribe = planEvents.onPlanUpdated(() => {
       hasFetchedPlan.current = false;
       fetchPlan();
     });
+    return () => unsubscribe();
   }, [fetchPlan]);
 
   useFocusEffect(
@@ -812,7 +814,7 @@ export default function HomeScreen() {
         <MotiView
           from={{ opacity: 0, translateY: -10 }}
           animate={{ opacity: 1, translateY: 0 }}
-          transition={{ type: "timing", duration: 500 }}
+          transition={timing(500, 100)}
           style={styles.header}
         >
           <View>
@@ -846,7 +848,7 @@ export default function HomeScreen() {
         <MotiView
           from={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ type: "spring", delay: 80 }}
+          transition={spring(80)}
           style={styles.mainCard}
         >
           <LinearGradient
@@ -902,7 +904,7 @@ export default function HomeScreen() {
                       <MotiView
                         from={{ opacity: 0, translateY: 16 }}
                         animate={{ opacity: 1, translateY: 0 }}
-                        transition={{ type: "spring", delay: 180 }}
+                        transition={spring(180)}
                         style={{ marginBottom: 10 }}
                       >
                         <TouchableOpacity
@@ -1038,7 +1040,7 @@ export default function HomeScreen() {
           <MotiView
             from={{ opacity: 0, translateY: 16 }}
             animate={{ opacity: 1, translateY: 0 }}
-            transition={{ type: "spring", delay: 180 }}
+            transition={spring(180)}
             style={{ marginBottom: 10 }}
           >
             <TouchableOpacity
@@ -1063,7 +1065,7 @@ export default function HomeScreen() {
         <MotiView
           from={{ opacity: 0, translateY: 10 }}
           animate={{ opacity: 1, translateY: 0 }}
-          transition={{ type: "timing", duration: 400, delay: 360 }}
+          transition={timing(400, 360)}
         >
           <Text style={[styles.sectionTitle, dark && styles.sectionTitleDark]}>
             {sectionTitle()}

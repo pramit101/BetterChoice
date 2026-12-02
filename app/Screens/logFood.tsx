@@ -1,8 +1,8 @@
 import { IP } from "@/constants/IP";
 import { useAuth } from "@/services/AuthContext";
 import { checkAndNotifyGoalStatus } from "@/services/notifications";
-import { useTheme } from "@/services/ThemeContext";
 import { uploadMealImage } from "@/services/storage";
+import { useTheme } from "@/services/ThemeContext";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
 import { LinearGradient } from "expo-linear-gradient";
@@ -12,6 +12,7 @@ import {
   EggFried,
   LucideIcon,
   Popcorn,
+  Rat,
   Sandwich,
   ScanSearch,
   Search,
@@ -158,7 +159,7 @@ function FoodDetailSheet({
     item: FoodItem,
     grams: number,
     isRecent: boolean,
-    mealType: string,
+    mealType: string
   ) => Promise<void>;
 }) {
   const [amount, setAmount] = useState("100");
@@ -218,10 +219,10 @@ function FoodDetailSheet({
               {item.source === "ai"
                 ? "AI Estimate"
                 : item.source === "custom"
-                  ? "Custom Food"
-                  : item.source === "off"
-                    ? "Open Food Facts"
-                    : "USDA"}
+                ? "Custom Food"
+                : item.source === "off"
+                ? "Open Food Facts"
+                : "USDA"}
             </Text>
           </View>
 
@@ -507,7 +508,9 @@ function BarcodeScannerModal({
 
     try {
       const response = await fetch(
-        `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json`,
+        `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(
+          code
+        )}.json`
       );
       const raw = await response.text();
       let result: { status?: number; product?: Record<string, unknown> };
@@ -550,7 +553,7 @@ function BarcodeScannerModal({
                 setIsScanning(true);
               },
             },
-          ],
+          ]
         );
       }
     } catch {
@@ -565,7 +568,7 @@ function BarcodeScannerModal({
               setIsScanning(true);
             },
           },
-        ],
+        ]
       );
     } finally {
       setLoading(false);
@@ -590,6 +593,7 @@ function BarcodeScannerModal({
           <View style={styles.scannerViewfinderWrap}>
             <CameraView
               style={styles.scannerCamera}
+              facing="back"
               barcodeScannerSettings={{
                 barcodeTypes: ["ean13", "ean8", "upc_a", "upc_e"],
               }}
@@ -627,7 +631,7 @@ function AIPhotoModal({
   onResult: (item: FoodItem, imageUrl: string | null) => void;
 }) {
   const [status, setStatus] = useState<"idle" | "analysing" | "done" | "error">(
-    "idle",
+    "idle"
   );
   const [result, setResult] = useState<FoodItem | null>(null);
   const [imageUri, setImageUri] = useState<string | null>(null);
@@ -847,9 +851,7 @@ export default function LogFoodScreen() {
 
   const fetchRecentMeals = async () => {
     try {
-      const res = await fetch(
-        `${IP}/api/meals/recent/${user?.uid}`,
-      );
+      const res = await fetch(`${IP}/api/meals/recent/${user?.uid}`);
       if (!res.ok) return;
       const data = await res.json();
       setMeals(data);
@@ -875,7 +877,7 @@ export default function LogFoodScreen() {
       setSearching(true);
       try {
         const res = await fetch(
-          `${IP}/api/food/search?q=${encodeURIComponent(text)}`,
+          `${IP}/api/food/search?q=${encodeURIComponent(text)}`
         );
         const data = await res.json();
         setResults(data);
@@ -891,7 +893,7 @@ export default function LogFoodScreen() {
     item: FoodItem,
     grams: number,
     isRecent: boolean,
-    mealType: string,
+    mealType: string
   ) => {
     const isServingBased = item.per !== "100g";
 
@@ -926,7 +928,7 @@ export default function LogFoodScreen() {
                 carbs: item.carbs ?? 0,
                 fat: item.fat ?? 0,
                 imageUrl:
-                  item.source === "ai" ? aiImageUrl : (item.imageUri ?? null),
+                  item.source === "ai" ? aiImageUrl : item.imageUri ?? null,
               }
             : {
                 // Store scaled nutrition; quantity = grams
@@ -941,7 +943,7 @@ export default function LogFoodScreen() {
                   Math.round((((item.carbs ?? 0) * grams) / 100) * 10) / 10,
                 fat: Math.round((((item.fat ?? 0) * grams) / 100) * 10) / 10,
                 imageUrl: null,
-              },
+              }
         ),
       });
     }
@@ -1019,7 +1021,7 @@ export default function LogFoodScreen() {
                   style={styles.actionBtn}
                 >
                   <LinearGradient
-                    colors={["#1a6644", "#0d3d2b"]}
+                    colors={["#2db87a", "#1a6644"]}
                     style={styles.actionBtnGrad}
                   >
                     <Barcode color="#ffffff" size={20} />
@@ -1068,8 +1070,14 @@ export default function LogFoodScreen() {
         ListEmptyComponent={
           !searching ? (
             <View style={styles.emptySearch}>
-              <Text style={styles.emptySearchEmoji}>🔍</Text>
-              <Text style={dark && { color: "white" }}>No items found</Text>
+              <Text style={styles.emptySearchEmoji}>
+                <Rat size={60} color={dark ? "white" : "black"} />
+              </Text>
+              <Text
+                style={{ color: dark ? "white" : "black", fontWeight: "bold" }}
+              >
+                No items found
+              </Text>
             </View>
           ) : null
         }
@@ -1475,7 +1483,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.05)",
   },
   scannerCamera: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   scannerCornerTL: {
     position: "absolute",
@@ -1592,7 +1600,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   loadingOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(0,0,0,0.6)",
     justifyContent: "center",
     alignItems: "center",

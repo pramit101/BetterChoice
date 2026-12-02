@@ -92,7 +92,7 @@ app.post("/api/onboarding", async (req, res) => {
       });
 
       return user;
-    });
+    }, { timeout: 10000, maxWait: 10000 });
 
     // Fetch fresh profile after transaction
     const fullUser = await prisma.user.findUnique({

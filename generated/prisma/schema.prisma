@@ -12,6 +12,8 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+  url       = env("DATABASE_URL")      // pooled, port 6543 — for normal queries
+  directUrl = env("DIRECT_URL")
 }
 
 model User {

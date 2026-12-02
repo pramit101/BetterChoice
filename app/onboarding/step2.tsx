@@ -1,4 +1,5 @@
 import { useAuth } from "@/services/AuthContext";
+import { spring, timing } from "@/services/moti";
 import { useTheme } from "@/services/ThemeContext";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
@@ -143,12 +144,7 @@ export default function OnboardingStep2() {
           <MotiView
             from={{ scale: 0.9, opacity: 0.5 }}
             animate={{ scale: 1.1, opacity: 1 }}
-            transition={{
-              type: "timing",
-              duration: 900,
-              loop: true,
-              repeatReverse: true,
-            }}
+            transition={timing(900, 100)}
             style={styles.pulseRing}
           >
             <LinearGradient
@@ -167,7 +163,7 @@ export default function OnboardingStep2() {
             from={{ opacity: 0, translateY: 8 }}
             animate={{ opacity: 1, translateY: 0 }}
             exit={{ opacity: 0 }}
-            transition={{ type: "timing", duration: 400 }}
+            transition={timing(400, 100)}
             style={styles.loadingMsg}
           >
             {LOADING_MESSAGES[msgIndex]}
@@ -222,14 +218,14 @@ export default function OnboardingStep2() {
         <MotiView
           from={{ opacity: 0, translateY: -16 }}
           animate={{ opacity: 1, translateY: 0 }}
-          transition={{ type: "timing", duration: 600 }}
+          transition={timing(600, 100)}
           style={styles.header}
         >
           {/* Logo */}
           <MotiView
             from={{ opacity: 0, translateY: -20 }}
             animate={{ opacity: 1, translateY: 0 }}
-            transition={{ type: "timing", duration: 600 }}
+            transition={timing(600, 100)}
             style={styles.logoWrap}
           >
             <LinearGradient
@@ -287,7 +283,7 @@ export default function OnboardingStep2() {
         <MotiView
           from={{ opacity: 0, translateY: 20 }}
           animate={{ opacity: 1, translateY: 0 }}
-          transition={{ type: "timing", duration: 600, delay: 150 }}
+          transition={timing(600, 150)}
           style={styles.macroRow}
         >
           <MacroCard
@@ -333,7 +329,7 @@ export default function OnboardingStep2() {
           <MotiView
             from={{ opacity: 0, translateY: 16 }}
             animate={{ opacity: 1, translateY: 0 }}
-            transition={{ type: "timing", duration: 600, delay: 300 }}
+            transition={timing(600, 300)}
             style={[
               styles.card,
               { backgroundColor: darkCard, borderColor: darkBorder },
@@ -350,7 +346,7 @@ export default function OnboardingStep2() {
           <MotiView
             from={{ opacity: 0, translateY: 16 }}
             animate={{ opacity: 1, translateY: 0 }}
-            transition={{ type: "timing", duration: 600, delay: 400 }}
+            transition={timing(600, 400)}
             style={[
               styles.card,
               { backgroundColor: darkCard, borderColor: darkBorder },
@@ -370,7 +366,7 @@ export default function OnboardingStep2() {
           <MotiView
             from={{ opacity: 0, translateY: 16 }}
             animate={{ opacity: 1, translateY: 0 }}
-            transition={{ type: "timing", duration: 600, delay: 500 }}
+            transition={timing(600, 500)}
             style={[
               styles.card,
               { backgroundColor: darkCard, borderColor: darkBorder },
@@ -400,7 +396,7 @@ export default function OnboardingStep2() {
       <MotiView
         from={{ opacity: 0, translateY: 20 }}
         animate={{ opacity: 1, translateY: 0 }}
-        transition={{ type: "spring", delay: 600 }}
+        transition={spring(600)}
         style={[
           styles.footer,
           { backgroundColor: darkBg, borderTopColor: darkBorder },
@@ -450,7 +446,7 @@ function MacroCard({
     <MotiView
       from={{ opacity: 0, scale: 0.85 }}
       animate={{ opacity: 1, scale: 1 }}
-      transition={{ type: "spring", delay }}
+      transition={spring(delay)}
       style={[
         styles.macroCard,
         {
