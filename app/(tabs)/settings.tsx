@@ -1,6 +1,7 @@
 import { timing } from "@/services/moti";
 import { useTheme } from "@/services/ThemeContext";
 import { LinearGradient } from "expo-linear-gradient";
+import { useRouter } from "expo-router";
 import { MotiView } from "moti";
 import { useEffect, useState } from "react";
 import {
@@ -23,6 +24,8 @@ import { IP } from "../../constants/IP";
 import { useAuth } from "../../services/AuthContext";
 import { logOut } from "../../services/authprovider";
 import { planEvents } from "../../services/planEvents";
+import { manageSubscription } from "../../services/purchases";
+import { useSubscription } from "../../services/SubscriptionContext";
 
 const GOALS = [
   "Lose weight",
@@ -241,6 +244,8 @@ function InputModal({
 
 export default function Settings() {
   const { user, profile } = useAuth();
+  const { quota, isPremium } = useSubscription();
+  const router = useRouter();
   const { dark, mode, setMode } = useTheme();
   const usingSystemTheme = mode === "system";
 
@@ -497,6 +502,63 @@ export default function Settings() {
           )}
         </MotiView>
 
+        {/* Premium */}
+        <MotiView
+          from={{ opacity: 0, translateY: 16 }}
+          animate={{ opacity: 1, translateY: 0 }}
+          transition={timing(500, 200)}
+        >
+          <SectionHeader label="PREMIUM" dark={dark} />
+          <View style={[styles.card, dark && styles.cardDark]}>
+            {isPremium ? (
+              <>
+                <ProfileRow
+                  label="Plan"
+                  value={
+                    quota?.subscription?.billingPeriod === "YEARLY"
+                      ? "Premium · Yearly"
+                      : "Premium · Monthly"
+                  }
+                  onPress={manageSubscription}
+                  dark={dark}
+                />
+                <ProfileRow
+                  label="AI scans"
+                  value={quota ? `${quota.remaining} left this month` : "—"}
+                  onPress={() => {}}
+                  dark={dark}
+                />
+                <ProfileRow
+                  label="Manage subscription"
+                  value="App Store"
+                  onPress={manageSubscription}
+                  dark={dark}
+                  last
+                />
+              </>
+            ) : (
+              <>
+                <ProfileRow
+                  label="AI scans"
+                  value={
+                    quota ? `${quota.remaining} of ${quota.limit} free left` : "—"
+                  }
+                  onPress={() => router.push("/paywall")}
+                  dark={dark}
+                />
+                <TouchableOpacity
+                  onPress={() => router.push("/paywall")}
+                  activeOpacity={0.7}
+                  style={[styles.row, { borderBottomWidth: 0 }]}
+                >
+                  <Text style={styles.upgradeText}>Upgrade to Premium</Text>
+                  <Text style={styles.rowChevron}>›</Text>
+                </TouchableOpacity>
+              </>
+            )}
+          </View>
+        </MotiView>
+
         {/* Account */}
         <MotiView
           from={{ opacity: 0, translateY: 16 }}
@@ -665,6 +727,7 @@ const styles = StyleSheet.create({
   },
   saveBtnText: { color: "#fff", fontSize: 15, fontWeight: "600" },
 
+  upgradeText: { fontSize: 15, fontWeight: "600", color: "#2db87a" },
   logoutText: { fontSize: 15, fontWeight: "600", color: "#e05555" },
   version: {
     textAlign: "center",

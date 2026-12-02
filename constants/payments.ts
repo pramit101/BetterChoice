@@ -1,0 +1,18 @@
+// Payments config. Everything here is filled from the root .env; until the
+// values exist the paywall shows "Coming soon" instead of crashing.
+
+// RevenueCat → Project settings → API keys → the iOS *public* key (starts "appl_").
+export const REVENUECAT_IOS_KEY = process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY ?? "";
+
+// Must match the entitlement identifier in the RevenueCat dashboard.
+export const PREMIUM_ENTITLEMENT = "premium";
+
+// Apple requires both links on the paywall.
+export const TERMS_URL =
+  process.env.EXPO_PUBLIC_TERMS_URL ??
+  "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/";
+export const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL ?? "";
+
+// Shown on the paywall; keep in sync with backend/services/entitlements.js.
+export const FREE_SCAN_LIMIT = 5;
+export const PREMIUM_MONTHLY_SCAN_LIMIT = 150;
