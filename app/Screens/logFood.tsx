@@ -1,10 +1,12 @@
 import { IP } from "@/constants/IP";
 import { useAuth } from "@/services/AuthContext";
+import { ScanQuota, useSubscription } from "@/services/SubscriptionContext";
 import { checkAndNotifyGoalStatus } from "@/services/notifications";
 import { uploadMealImage } from "@/services/storage";
 import { useTheme } from "@/services/ThemeContext";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
+import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import {
   Barcode,
@@ -637,8 +639,32 @@ function AIPhotoModal({
   const [imageUri, setImageUri] = useState<string | null>(null);
   const { dark } = useTheme();
   const { user } = useAuth();
+  const { quota, setQuota } = useSubscription();
+  const router = useRouter();
+
+  const handleLimitReached = (q: ScanQuota) => {
+    if (q.tier === "FREE") {
+      onClose();
+      router.push({ pathname: "/paywall", params: { reason: "limit" } });
+      return;
+    }
+    const resets = q.resetsAt
+      ? new Date(q.resetsAt).toLocaleDateString(undefined, { month: "long", day: "numeric" })
+      : "next month";
+    Alert.alert(
+      "Monthly limit reached",
+      `You've used all ${q.limit} AI scans this month. They reset on ${resets}.`,
+    );
+  };
 
   const AiAnalysis = async () => {
+    // Skip the camera and upload if we already know they're out of scans.
+    // The server still enforces the limit either way.
+    if (quota && quota.remaining <= 0) {
+      handleLimitReached(quota);
+      return;
+    }
+
     const { status } = await ImagePicker.requestCameraPermissionsAsync();
     if (status !== "granted") {
       Alert.alert("Camera Permission Required", "Please allow camera access.");
@@ -671,12 +697,21 @@ function AIPhotoModal({
         body: JSON.stringify({ imageBase64: base64, imageUrl }),
       });
 
+      if (res.status === 402) {
+        const { quota: latest } = await res.json();
+        setQuota(latest);
+        setStatus("idle");
+        handleLimitReached(latest);
+        return;
+      }
+
       if (!res.ok) {
         setStatus("error");
         return;
       }
 
       const data = await res.json();
+      if (data.quota) setQuota(data.quota);
       setImageUri(imageUrl);
       setResult({
         id: "ai-generated",
@@ -736,8 +771,11 @@ function AIPhotoModal({
                 <ScanSearch size={50} color={"white"} />
                 <Text style={styles.aiPhotoBtnText}>Take Photo</Text>
                 <Text style={styles.aiPhotoBtnSub}>
-                  {/* TODO: expo-image-picker */}
-                  (requires camera permission)
+                  {quota
+                    ? quota.tier === "FREE"
+                      ? `${quota.remaining} of ${quota.limit} free scans left`
+                      : `${quota.remaining} scans left this month`
+                    : "(requires camera permission)"}
                 </Text>
               </LinearGradient>
             </TouchableOpacity>

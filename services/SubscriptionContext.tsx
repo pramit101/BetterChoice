@@ -1,0 +1,94 @@
+import { IP } from "@/constants/IP";
+import { useAuth } from "@/services/AuthContext";
+import { identifyPurchaser, resetPurchaser } from "@/services/purchases";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+
+// Mirrors GET /api/subscription (backend/services/entitlements.js).
+export type ScanQuota = {
+  tier: "FREE" | "PREMIUM";
+  used: number;
+  limit: number;
+  remaining: number;
+  resetsAt: string | null;
+  subscription: {
+    status: string;
+    billingPeriod: "MONTHLY" | "YEARLY";
+    currentPeriodEnd: string;
+    willRenew: boolean;
+  } | null;
+};
+
+type SubscriptionContextType = {
+  quota: ScanQuota | null;
+  isPremium: boolean;
+  refresh: () => Promise<ScanQuota | null>;
+  /** After a purchase the webhook takes a few seconds; poll until the server agrees. */
+  waitForPremium: () => Promise<boolean>;
+  /** Lets a scan response update the counter without another request. */
+  setQuota: (q: ScanQuota) => void;
+};
+
+const SubscriptionContext = createContext<SubscriptionContextType>({
+  quota: null,
+  isPremium: false,
+  refresh: async () => null,
+  waitForPremium: async () => false,
+  setQuota: () => {},
+});
+
+export function SubscriptionProvider({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth();
+  const [quota, setQuota] = useState<ScanQuota | null>(null);
+
+  const refresh = useCallback(async () => {
+    if (!user) return null;
+    try {
+      const res = await fetch(`${IP}/api/subscription`, {
+        headers: { Authorization: `Bearer ${await user.getIdToken()}` },
+      });
+      if (!res.ok) return null;
+      const data: ScanQuota = await res.json();
+      setQuota(data);
+      return data;
+    } catch {
+      return null;
+    }
+  }, [user]);
+
+  const waitForPremium = useCallback(async () => {
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const q = await refresh();
+      if (q?.tier === "PREMIUM") return true;
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+    return false;
+  }, [refresh]);
+
+  useEffect(() => {
+    if (user) {
+      identifyPurchaser(user.uid).catch((e) =>
+        console.warn("RevenueCat identify failed:", e),
+      );
+      refresh();
+    } else {
+      setQuota(null);
+      resetPurchaser();
+    }
+  }, [user, refresh]);
+
+  return (
+    <SubscriptionContext.Provider
+      value={{
+        quota,
+        isPremium: quota?.tier === "PREMIUM",
+        refresh,
+        waitForPremium,
+        setQuota,
+      }}
+    >
+      {children}
+    </SubscriptionContext.Provider>
+  );
+}
+
+export const useSubscription = () => useContext(SubscriptionContext);

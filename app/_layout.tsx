@@ -1,5 +1,6 @@
 import { AuthProvider, useAuth } from "@/services/AuthContext";
 import { setupNotifications } from "@/services/notifications";
+import { SubscriptionProvider } from "@/services/SubscriptionContext";
 import { ThemeProvider, useTheme } from "@/services/ThemeContext";
 import { Stack, useRouter, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -135,6 +136,10 @@ function RootLayoutNav() {
         <Stack.Screen name="auth" options={{ headerShown: false }} />
         <Stack.Screen name="onboarding" options={{ headerShown: false }} />
         <Stack.Screen name="Screens" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="paywall"
+          options={{ headerShown: false, presentation: "modal" }}
+        />
       </Stack>
       <StatusBar style={dark ? "light" : "dark"} />
     </>
@@ -145,7 +150,9 @@ export default function RootLayout() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <RootLayoutNav />
+        <SubscriptionProvider>
+          <RootLayoutNav />
+        </SubscriptionProvider>
       </AuthProvider>
     </ThemeProvider>
   );
