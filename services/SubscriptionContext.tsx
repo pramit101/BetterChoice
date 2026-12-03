@@ -1,6 +1,10 @@
 import { IP } from "@/constants/IP";
 import { useAuth } from "@/services/AuthContext";
-import { identifyPurchaser, resetPurchaser } from "@/services/purchases";
+import {
+  identifyPurchaser,
+  onCustomerInfoChange,
+  resetPurchaser,
+} from "@/services/purchases";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 
 // Mirrors GET /api/subscription (backend/services/entitlements.js).
@@ -65,15 +69,28 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
   }, [refresh]);
 
   useEffect(() => {
-    if (user) {
-      identifyPurchaser(user.uid).catch((e) =>
-        console.warn("RevenueCat identify failed:", e),
-      );
-      refresh();
-    } else {
+    if (!user) {
       setQuota(null);
       resetPurchaser();
+      return;
     }
+
+    let cancelled = false;
+    let unsubscribe = () => {};
+    identifyPurchaser(user.uid)
+      .then(() => {
+        if (cancelled) return;
+        // The server decides scan limits, so re-ask it whenever RevenueCat
+        // reports a change (renewal, cancellation, purchase elsewhere).
+        unsubscribe = onCustomerInfoChange(() => refresh());
+      })
+      .catch((e) => console.warn("RevenueCat identify failed:", e));
+    refresh();
+
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
   }, [user, refresh]);
 
   return (

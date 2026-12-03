@@ -1,8 +1,11 @@
 # Payments setup checklist
 
 The code for Premium is already in place. These steps connect it to Apple and
-RevenueCat. Until they're done, the paywall shows "Coming soon" and everyone
-stays on the free plan (5 AI scans).
+RevenueCat.
+
+**Current state:** the app uses a RevenueCat **Test Store** key (`test_…`), so
+purchases can be tested with fake money before Apple is connected. Test Store
+products are `monthly` and `yearly`; entitlement `betterchoice_pro`.
 
 ## 1. App Store Connect
 
@@ -17,7 +20,8 @@ stays on the free plan (5 AI scans).
   | `premium_monthly` | 1 month | $6.99 |
   | `premium_yearly` | 1 year | $69.99 |
 
-  The IDs must match exactly; they're also listed in `backend/services/revenuecat.js`.
+  The IDs must match exactly; they're also listed in `backend/services/revenuecat.js`
+  (`PRODUCT_PERIODS`, alongside the Test Store `monthly`/`yearly`).
 - [ ] **Users and Access → Sandbox** → create a sandbox tester
 - [ ] **Users and Access → Integrations → In-App Purchase** → generate a key, download the `.p8`, note Key ID + Issuer ID
 
@@ -26,16 +30,18 @@ stays on the free plan (5 AI scans).
 - [ ] New project → add **App Store** app with the same bundle ID, upload the `.p8` key
 - [ ] Copy the Apple Server Notification URL RevenueCat shows → App Store Connect → App Information → **App Store Server Notifications** (production + sandbox)
 - [ ] **Products** → import `premium_monthly`, `premium_yearly`
-- [ ] **Entitlements** → create `premium`, attach both products
-- [ ] **Offerings** → `default` offering (mark as current) with a **Monthly** and an **Annual** package
+- [ ] **Entitlements** → attach both to the existing `betterchoice_pro` entitlement
+- [ ] **Offerings** → in the `default` offering, point the **Monthly** and **Annual** packages at the App Store products
+- [ ] Delete the Test Store `lifetime` product (we only sell monthly + yearly)
 - [ ] **API keys** → copy the iOS public key (starts with `appl_`)
+- [ ] **Customer Center** → configure it (Tools → Customer Center); Settings → Manage subscription opens it
 
 ## 3. Paste the keys
 
 Root `.env` (the app):
 
 ```
-EXPO_PUBLIC_REVENUECAT_IOS_KEY=appl_xxxxxxxx
+EXPO_PUBLIC_REVENUECAT_IOS_KEY=appl_xxxxxxxx   # replaces the test_ key
 EXPO_PUBLIC_PRIVACY_URL=https://your-site/privacy
 ```
 

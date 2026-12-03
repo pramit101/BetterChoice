@@ -1,16 +1,17 @@
 import { IP } from "@/constants/IP";
 import { useAuth } from "@/services/AuthContext";
-import { ScanQuota, useSubscription } from "@/services/SubscriptionContext";
 import { checkAndNotifyGoalStatus } from "@/services/notifications";
 import { uploadMealImage } from "@/services/storage";
+import { ScanQuota, useSubscription } from "@/services/SubscriptionContext";
 import { useTheme } from "@/services/ThemeContext";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
-import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
+import { useRouter } from "expo-router";
 import {
   Barcode,
   CookingPot,
+  Crown,
   EggFried,
   LucideIcon,
   Popcorn,
@@ -161,7 +162,7 @@ function FoodDetailSheet({
     item: FoodItem,
     grams: number,
     isRecent: boolean,
-    mealType: string
+    mealType: string,
   ) => Promise<void>;
 }) {
   const [amount, setAmount] = useState("100");
@@ -221,10 +222,10 @@ function FoodDetailSheet({
               {item.source === "ai"
                 ? "AI Estimate"
                 : item.source === "custom"
-                ? "Custom Food"
-                : item.source === "off"
-                ? "Open Food Facts"
-                : "USDA"}
+                  ? "Custom Food"
+                  : item.source === "off"
+                    ? "Open Food Facts"
+                    : "USDA"}
             </Text>
           </View>
 
@@ -387,7 +388,7 @@ function FoodDetailSheet({
                   key={type}
                   from={{ opacity: 0, scale: 0.85 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  transition={{ type: "spring", delay: 60 + i * 50 }}
+                  transition={{ type: "spring", delay: 60 + i * 50 } as any}
                 >
                   <TouchableOpacity
                     onPress={() => setMealType(type)}
@@ -511,8 +512,8 @@ function BarcodeScannerModal({
     try {
       const response = await fetch(
         `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(
-          code
-        )}.json`
+          code,
+        )}.json`,
       );
       const raw = await response.text();
       let result: { status?: number; product?: Record<string, unknown> };
@@ -555,7 +556,7 @@ function BarcodeScannerModal({
                 setIsScanning(true);
               },
             },
-          ]
+          ],
         );
       }
     } catch {
@@ -570,7 +571,7 @@ function BarcodeScannerModal({
               setIsScanning(true);
             },
           },
-        ]
+        ],
       );
     } finally {
       setLoading(false);
@@ -633,7 +634,7 @@ function AIPhotoModal({
   onResult: (item: FoodItem, imageUrl: string | null) => void;
 }) {
   const [status, setStatus] = useState<"idle" | "analysing" | "done" | "error">(
-    "idle"
+    "idle",
   );
   const [result, setResult] = useState<FoodItem | null>(null);
   const [imageUri, setImageUri] = useState<string | null>(null);
@@ -645,11 +646,14 @@ function AIPhotoModal({
   const handleLimitReached = (q: ScanQuota) => {
     if (q.tier === "FREE") {
       onClose();
-      router.push({ pathname: "/paywall", params: { reason: "limit" } });
+      router.push({ pathname: "/paywall" as any, params: { reason: "limit" } });
       return;
     }
     const resets = q.resetsAt
-      ? new Date(q.resetsAt).toLocaleDateString(undefined, { month: "long", day: "numeric" })
+      ? new Date(q.resetsAt).toLocaleDateString(undefined, {
+          month: "long",
+          day: "numeric",
+        })
       : "next month";
     Alert.alert(
       "Monthly limit reached",
@@ -757,7 +761,6 @@ function AIPhotoModal({
           <Text style={[styles.aiSubtitle, dark && { color: "white" }]}>
             Take a photo of your meal and AI will estimate the macros
           </Text>
-
           {status === "idle" && (
             <TouchableOpacity
               onPress={AiAnalysis}
@@ -780,7 +783,30 @@ function AIPhotoModal({
               </LinearGradient>
             </TouchableOpacity>
           )}
-
+          {status === "idle" && quota?.tier === "FREE" && (
+            <TouchableOpacity
+              onPress={() => {
+                onClose();
+                router.push("/paywall" as any);
+              }}
+              activeOpacity={0.85}
+              style={styles.premiumBtn}
+            >
+              <LinearGradient
+                colors={["#F9E29C", "#D4AF37", "#A67C24", "#0D3D2B"]}
+                locations={[0, 0.35, 0.7, 1]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.premiumBtnGrad}
+              >
+                <View style={styles.premiumBtnIcon}>
+                  <Text style={styles.aiPhotoBtnText}>Upgrade to Premium</Text>
+                  <Crown size={20} color={"white"} />
+                </View>
+                <Text style={styles.premiumBtnSub}>150 scans per month</Text>
+              </LinearGradient>
+            </TouchableOpacity>
+          )}
           {status === "analysing" && (
             <MotiView
               from={{ opacity: 0 }}
@@ -794,12 +820,11 @@ function AIPhotoModal({
               </Text>
             </MotiView>
           )}
-
           {status === "done" && result && (
             <MotiView
               from={{ opacity: 0, translateY: 16 }}
               animate={{ opacity: 1, translateY: 0 }}
-              transition={{ type: "timing", duration: 400 }}
+              transition={{ type: "timing", duration: 400 } as any}
             >
               {imageUri && (
                 <Image
@@ -919,7 +944,7 @@ export default function LogFoodScreen() {
       setSearching(true);
       try {
         const res = await fetch(
-          `${IP}/api/food/search?q=${encodeURIComponent(text)}`
+          `${IP}/api/food/search?q=${encodeURIComponent(text)}`,
         );
         const data = await res.json();
         setResults(data);
@@ -935,7 +960,7 @@ export default function LogFoodScreen() {
     item: FoodItem,
     grams: number,
     isRecent: boolean,
-    mealType: string
+    mealType: string,
   ) => {
     const isServingBased = item.per !== "100g";
 
@@ -970,7 +995,7 @@ export default function LogFoodScreen() {
                 carbs: item.carbs ?? 0,
                 fat: item.fat ?? 0,
                 imageUrl:
-                  item.source === "ai" ? aiImageUrl : item.imageUri ?? null,
+                  item.source === "ai" ? aiImageUrl : (item.imageUri ?? null),
               }
             : {
                 // Store scaled nutrition; quantity = grams
@@ -985,7 +1010,7 @@ export default function LogFoodScreen() {
                   Math.round((((item.carbs ?? 0) * grams) / 100) * 10) / 10,
                 fat: Math.round((((item.fat ?? 0) * grams) / 100) * 10) / 10,
                 imageUrl: null,
-              }
+              },
         ),
       });
     }
@@ -1109,7 +1134,7 @@ export default function LogFoodScreen() {
             />
           </View>
         )}
-        ListEmptyComponent={
+        ListEmptyComponent={() =>
           !searching ? (
             <View style={styles.emptySearch}>
               <Text style={styles.emptySearchEmoji}>
@@ -1615,9 +1640,14 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   aiPhotoBtn: { borderRadius: 20, overflow: "hidden", marginBottom: 16 },
+  premiumBtn: { borderRadius: 20, overflow: "hidden", marginBottom: 16 },
+  premiumBtnIcon: { flexDirection: "row", alignItems: "center", gap: 8 },
+  premiumBtnGrad: { padding: 15, alignItems: "center", gap: 8 },
   aiPhotoBtnGrad: { padding: 28, alignItems: "center", gap: 8 },
   aiPhotoBtnIcon: { fontSize: 44 },
   aiPhotoBtnText: { color: "#fff", fontSize: 17, fontWeight: "700" },
+  premiumBtnText: { color: "#fff", fontSize: 17, fontWeight: "700" },
+  premiumBtnSub: { color: "rgba(255,255,255)", fontSize: 11 },
   aiPhotoBtnSub: { color: "rgba(255,255,255,0.5)", fontSize: 11 },
   aiAnalysing: { alignItems: "center", paddingVertical: 40, gap: 12 },
   aiAnalysingText: { fontSize: 16, fontWeight: "600", color: C.text },
