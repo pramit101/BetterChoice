@@ -1,8 +1,7 @@
 import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
+import { IP as API_BASE } from "@/constants/IP";
 import { Platform } from "react-native";
-
-const API_BASE = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3000";
 
 // How notifications look/sound when the app is in the foreground
 Notifications.setNotificationHandler({
