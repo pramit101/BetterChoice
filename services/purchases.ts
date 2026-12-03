@@ -7,6 +7,7 @@ import Purchases, {
   PurchasesOffering,
   PurchasesPackage,
 } from "react-native-purchases";
+import RevenueCatUI from "react-native-purchases-ui";
 
 // Thin wrapper around RevenueCat so screens never touch the SDK directly.
 // The server stays the source of truth for scan quota; RevenueCat's
@@ -76,8 +77,28 @@ export async function restore(): Promise<PurchaseOutcome> {
   }
 }
 
-/** Opens Apple's subscription management sheet. */
+/**
+ * Opens RevenueCat's Customer Center (cancel, change plan, restore, refund
+ * requests). Falls back to Apple's own subscription sheet if it can't open.
+ */
 export async function manageSubscription() {
   if (!configured) return;
-  await Purchases.showManageSubscriptions();
+  try {
+    await RevenueCatUI.presentCustomerCenter();
+  } catch (e) {
+    console.warn("Customer Center unavailable, using App Store sheet:", e);
+    await Purchases.showManageSubscriptions();
+  }
+}
+
+/**
+ * Fires whenever RevenueCat learns the user's subscription changed (renewal,
+ * cancellation, purchase on another device). Returns an unsubscribe function.
+ */
+export function onCustomerInfoChange(listener: (info: CustomerInfo) => void) {
+  if (!configured) return () => {};
+  Purchases.addCustomerInfoUpdateListener(listener);
+  return () => {
+    Purchases.removeCustomerInfoUpdateListener(listener);
+  };
 }

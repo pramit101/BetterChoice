@@ -1,8 +1,11 @@
 import { timingSafeEqual } from "crypto";
 import prisma from "./db.js";
 
-// RevenueCat product id → our billing period. Must match App Store Connect.
+// RevenueCat product id → our billing period. "monthly"/"yearly" are the
+// Test Store products; the premium_* ids are the App Store Connect ones.
 const PRODUCT_PERIODS = {
+  monthly: "MONTHLY",
+  yearly: "YEARLY",
   premium_monthly: "MONTHLY",
   premium_yearly: "YEARLY",
 };

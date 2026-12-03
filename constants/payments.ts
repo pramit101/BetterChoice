@@ -1,11 +1,12 @@
 // Payments config. Everything here is filled from the root .env; until the
 // values exist the paywall shows "Coming soon" instead of crashing.
 
-// RevenueCat → Project settings → API keys → the iOS *public* key (starts "appl_").
+// RevenueCat → Project settings → API keys. A "test_" key uses RevenueCat's
+// Test Store (no Apple needed); swap for the iOS public "appl_" key later.
 export const REVENUECAT_IOS_KEY = process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY ?? "";
 
 // Must match the entitlement identifier in the RevenueCat dashboard.
-export const PREMIUM_ENTITLEMENT = "premium";
+export const PREMIUM_ENTITLEMENT = "betterchoice_pro";
 
 // Apple requires both links on the paywall.
 export const TERMS_URL =
