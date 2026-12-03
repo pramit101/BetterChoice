@@ -23,6 +23,9 @@ app.use(cors());
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ limit: "10mb", extended: true }));
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+
+// Used by the host to check the server is up (no database call, so it stays cheap).
+app.get("/health", (req, res) => res.json({ ok: true }));
 const USDA_KEY = process.env.USDA_KEY;
 
 /** Start of calendar day in the server’s local timezone (must match exercise `date` storage). */
@@ -956,7 +959,7 @@ app.get("/api/notifications/status/:uid", async (req, res) => {
   }
 });
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
