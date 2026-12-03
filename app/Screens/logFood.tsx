@@ -1,9 +1,3 @@
-import { IP } from "@/constants/IP";
-import { useAuth } from "@/services/AuthContext";
-import { checkAndNotifyGoalStatus } from "@/services/notifications";
-import { uploadMealImage } from "@/services/storage";
-import { ScanQuota, useSubscription } from "@/services/SubscriptionContext";
-import { useTheme } from "@/services/ThemeContext";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
 import { LinearGradient } from "expo-linear-gradient";
@@ -38,6 +32,12 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { IP } from "../../constants/IP";
+import { useAuth } from "../../services/AuthContext";
+import { checkAndNotifyGoalStatus } from "../../services/notifications";
+import { uploadMealImage } from "../../services/storage";
+import { ScanQuota, useSubscription } from "../../services/SubscriptionContext";
+import { useTheme } from "../../services/ThemeContext";
 
 const { width, height } = Dimensions.get("window");
 

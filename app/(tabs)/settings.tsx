@@ -1,4 +1,5 @@
 import { timing } from "@/services/moti";
+import { SwipeToHome } from "@/components/swipe-to-home";
 import { useTheme } from "@/services/ThemeContext";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
@@ -352,285 +353,287 @@ export default function Settings() {
   };
 
   return (
-    <SafeAreaView
-      style={[styles.root, dark && styles.rootDark]}
-      edges={["top"]}
-    >
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scroll}
-        keyboardShouldPersistTaps="handled"
+    <SwipeToHome>
+      <SafeAreaView
+        style={[styles.root, dark && styles.rootDark]}
+        edges={["top"]}
       >
-        {/* Header */}
-        <MotiView
-          from={{ opacity: 0, translateY: -12 }}
-          animate={{ opacity: 1, translateY: 0 }}
-          transition={timing(500, 100)}
-          style={styles.header}
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.scroll}
+          keyboardShouldPersistTaps="handled"
         >
-          <LinearGradient
-            colors={["#2db87a", "#0d3d2b"]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.avatar}
+          {/* Header */}
+          <MotiView
+            from={{ opacity: 0, translateY: -12 }}
+            animate={{ opacity: 1, translateY: 0 }}
+            transition={timing(500, 100)}
+            style={styles.header}
           >
-            <Text style={styles.avatarText}>
-              {(user?.displayName ?? user?.email ?? "U")[0].toUpperCase()}
-            </Text>
-          </LinearGradient>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.headerName, dark && styles.textDark]}>
-              {user?.displayName ?? "Your Profile"}
-            </Text>
-            <Text style={styles.headerEmail}>{user?.email}</Text>
-          </View>
-        </MotiView>
-
-        {/* Appearance */}
-        <MotiView
-          from={{ opacity: 0, translateY: 16 }}
-          animate={{ opacity: 1, translateY: 0 }}
-          transition={timing(500, 80)}
-        >
-          <SectionHeader label="APPEARANCE" dark={dark} />
-          <View style={[styles.card, dark && styles.cardDark]}>
-            <View
-              style={[
-                styles.row,
-                {
-                  borderBottomWidth: 1,
-                  borderBottomColor: "rgba(45,184,122,0.08)",
-                },
-              ]}
+            <LinearGradient
+              colors={["#2db87a", "#0d3d2b"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.avatar}
             >
-              <Text style={[styles.rowLabel, dark && styles.rowLabelDark]}>
-                Use system default
+              <Text style={styles.avatarText}>
+                {(user?.displayName ?? user?.email ?? "U")[0].toUpperCase()}
               </Text>
-              <Switch
-                value={usingSystemTheme}
-                onValueChange={(enabled) =>
-                  setMode(enabled ? "system" : dark ? "dark" : "light")
-                }
-                trackColor={{ false: "rgba(45,184,122,0.2)", true: "#2db87a" }}
-                thumbColor="#fff"
-              />
-            </View>
-            <View style={[styles.row, { borderBottomWidth: 0 }]}>
-              <Text style={[styles.rowLabel, dark && styles.rowLabelDark]}>
-                Dark mode
+            </LinearGradient>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.headerName, dark && styles.textDark]}>
+                {user?.displayName ?? "Your Profile"}
               </Text>
-              <Switch
-                value={dark}
-                onValueChange={(val) => setMode(val ? "dark" : "light")}
-                disabled={usingSystemTheme}
-                trackColor={{ false: "rgba(45,184,122,0.2)", true: "#2db87a" }}
-                thumbColor="#fff"
-              />
+              <Text style={styles.headerEmail}>{user?.email}</Text>
             </View>
-          </View>
-        </MotiView>
+          </MotiView>
 
-        {/* Profile */}
-        <MotiView
-          from={{ opacity: 0, translateY: 16 }}
-          animate={{ opacity: 1, translateY: 0 }}
-          transition={timing(500, 160)}
-        >
-          <SectionHeader label="YOUR PROFILE" dark={dark} />
-          <View style={[styles.card, dark && styles.cardDark]}>
-            <ProfileRow
-              label="Age"
-              value={age ? `${age} yrs` : "—"}
-              onPress={() => setInputModal({ visible: true, field: "age" })}
-              dark={dark}
-            />
-            <ProfileRow
-              label="Weight"
-              value={weight ? `${weight} kg` : "—"}
-              onPress={() => setInputModal({ visible: true, field: "weight" })}
-              dark={dark}
-            />
-            <ProfileRow
-              label="Height"
-              value={height ? `${height} cm` : "—"}
-              onPress={() => setInputModal({ visible: true, field: "height" })}
-              dark={dark}
-            />
-            <ProfileRow
-              label="Gender"
-              value={gender || "—"}
-              onPress={() => setGenderPicker(true)}
-              dark={dark}
-            />
-            <ProfileRow
-              label="Goal"
-              value={goal || "—"}
-              onPress={() => setGoalPicker(true)}
-              dark={dark}
-            />
-            <ProfileRow
-              label="Activity level"
-              value={activityLevel || "—"}
-              onPress={() => setActivityPicker(true)}
-              dark={dark}
-              last
-            />
-          </View>
-
-          {dirty && (
-            <TouchableOpacity
-              onPress={handleSaveAll}
-              disabled={saving}
-              activeOpacity={0.85}
-              style={styles.saveBtnWrap}
-            >
-              <LinearGradient
-                colors={["#2db87a", "#0d3d2b"]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.saveBtn}
+          {/* Appearance */}
+          <MotiView
+            from={{ opacity: 0, translateY: 16 }}
+            animate={{ opacity: 1, translateY: 0 }}
+            transition={timing(500, 80)}
+          >
+            <SectionHeader label="APPEARANCE" dark={dark} />
+            <View style={[styles.card, dark && styles.cardDark]}>
+              <View
+                style={[
+                  styles.row,
+                  {
+                    borderBottomWidth: 1,
+                    borderBottomColor: "rgba(45,184,122,0.08)",
+                  },
+                ]}
               >
-                {saving ? (
-                  <ActivityIndicator color="#fff" />
-                ) : (
-                  <Text style={styles.saveBtnText}>
-                    Save & recalculate targets
-                  </Text>
-                )}
-              </LinearGradient>
-            </TouchableOpacity>
-          )}
-        </MotiView>
+                <Text style={[styles.rowLabel, dark && styles.rowLabelDark]}>
+                  Use system default
+                </Text>
+                <Switch
+                  value={usingSystemTheme}
+                  onValueChange={(enabled) =>
+                    setMode(enabled ? "system" : dark ? "dark" : "light")
+                  }
+                  trackColor={{ false: "rgba(45,184,122,0.2)", true: "#2db87a" }}
+                  thumbColor="#fff"
+                />
+              </View>
+              <View style={[styles.row, { borderBottomWidth: 0 }]}>
+                <Text style={[styles.rowLabel, dark && styles.rowLabelDark]}>
+                  Dark mode
+                </Text>
+                <Switch
+                  value={dark}
+                  onValueChange={(val) => setMode(val ? "dark" : "light")}
+                  disabled={usingSystemTheme}
+                  trackColor={{ false: "rgba(45,184,122,0.2)", true: "#2db87a" }}
+                  thumbColor="#fff"
+                />
+              </View>
+            </View>
+          </MotiView>
 
-        {/* Premium */}
-        <MotiView
-          from={{ opacity: 0, translateY: 16 }}
-          animate={{ opacity: 1, translateY: 0 }}
-          transition={timing(500, 200)}
-        >
-          <SectionHeader label="PREMIUM" dark={dark} />
-          <View style={[styles.card, dark && styles.cardDark]}>
-            {isPremium ? (
-              <>
-                <ProfileRow
-                  label="Plan"
-                  value={
-                    quota?.subscription?.billingPeriod === "YEARLY"
-                      ? "Premium · Yearly"
-                      : "Premium · Monthly"
-                  }
-                  onPress={manageSubscription}
-                  dark={dark}
-                />
-                <ProfileRow
-                  label="AI scans"
-                  value={quota ? `${quota.remaining} left this month` : "—"}
-                  onPress={() => {}}
-                  dark={dark}
-                />
-                <ProfileRow
-                  label="Manage subscription"
-                  value="App Store"
-                  onPress={manageSubscription}
-                  dark={dark}
-                  last
-                />
-              </>
-            ) : (
-              <>
-                <ProfileRow
-                  label="AI scans"
-                  value={
-                    quota ? `${quota.remaining} of ${quota.limit} free left` : "—"
-                  }
-                  onPress={() => router.push("/paywall")}
-                  dark={dark}
-                />
-                <TouchableOpacity
-                  onPress={() => router.push("/paywall")}
-                  activeOpacity={0.7}
-                  style={[styles.row, { borderBottomWidth: 0 }]}
+          {/* Profile */}
+          <MotiView
+            from={{ opacity: 0, translateY: 16 }}
+            animate={{ opacity: 1, translateY: 0 }}
+            transition={timing(500, 160)}
+          >
+            <SectionHeader label="YOUR PROFILE" dark={dark} />
+            <View style={[styles.card, dark && styles.cardDark]}>
+              <ProfileRow
+                label="Age"
+                value={age ? `${age} yrs` : "—"}
+                onPress={() => setInputModal({ visible: true, field: "age" })}
+                dark={dark}
+              />
+              <ProfileRow
+                label="Weight"
+                value={weight ? `${weight} kg` : "—"}
+                onPress={() => setInputModal({ visible: true, field: "weight" })}
+                dark={dark}
+              />
+              <ProfileRow
+                label="Height"
+                value={height ? `${height} cm` : "—"}
+                onPress={() => setInputModal({ visible: true, field: "height" })}
+                dark={dark}
+              />
+              <ProfileRow
+                label="Gender"
+                value={gender || "—"}
+                onPress={() => setGenderPicker(true)}
+                dark={dark}
+              />
+              <ProfileRow
+                label="Goal"
+                value={goal || "—"}
+                onPress={() => setGoalPicker(true)}
+                dark={dark}
+              />
+              <ProfileRow
+                label="Activity level"
+                value={activityLevel || "—"}
+                onPress={() => setActivityPicker(true)}
+                dark={dark}
+                last
+              />
+            </View>
+
+            {dirty && (
+              <TouchableOpacity
+                onPress={handleSaveAll}
+                disabled={saving}
+                activeOpacity={0.85}
+                style={styles.saveBtnWrap}
+              >
+                <LinearGradient
+                  colors={["#2db87a", "#0d3d2b"]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.saveBtn}
                 >
-                  <Text style={styles.upgradeText}>Upgrade to Premium</Text>
-                  <Text style={styles.rowChevron}>›</Text>
-                </TouchableOpacity>
-              </>
+                  {saving ? (
+                    <ActivityIndicator color="#fff" />
+                  ) : (
+                    <Text style={styles.saveBtnText}>
+                      Save & recalculate targets
+                    </Text>
+                  )}
+                </LinearGradient>
+              </TouchableOpacity>
             )}
-          </View>
-        </MotiView>
+          </MotiView>
 
-        {/* Account */}
-        <MotiView
-          from={{ opacity: 0, translateY: 16 }}
-          animate={{ opacity: 1, translateY: 0 }}
-          transition={timing(500, 240)}
-        >
-          <SectionHeader label="ACCOUNT" dark={dark} />
-          <View style={[styles.card, dark && styles.cardDark]}>
-            <TouchableOpacity
-              onPress={handleLogout}
-              disabled={logoutLoading}
-              activeOpacity={0.7}
-              style={[styles.row, { borderBottomWidth: 0 }]}
-            >
-              {logoutLoading ? (
-                <ActivityIndicator color="#e05555" style={{ flex: 1 }} />
+          {/* Premium */}
+          <MotiView
+            from={{ opacity: 0, translateY: 16 }}
+            animate={{ opacity: 1, translateY: 0 }}
+            transition={timing(500, 200)}
+          >
+            <SectionHeader label="PREMIUM" dark={dark} />
+            <View style={[styles.card, dark && styles.cardDark]}>
+              {isPremium ? (
+                <>
+                  <ProfileRow
+                    label="Plan"
+                    value={
+                      quota?.subscription?.billingPeriod === "YEARLY"
+                        ? "Premium · Yearly"
+                        : "Premium · Monthly"
+                    }
+                    onPress={manageSubscription}
+                    dark={dark}
+                  />
+                  <ProfileRow
+                    label="AI scans"
+                    value={quota ? `${quota.remaining} left this month` : "—"}
+                    onPress={() => {}}
+                    dark={dark}
+                  />
+                  <ProfileRow
+                    label="Manage subscription"
+                    value="App Store"
+                    onPress={manageSubscription}
+                    dark={dark}
+                    last
+                  />
+                </>
               ) : (
-                <Text style={styles.logoutText}>Log out</Text>
+                <>
+                  <ProfileRow
+                    label="AI scans"
+                    value={
+                      quota ? `${quota.remaining} of ${quota.limit} free left` : "—"
+                    }
+                    onPress={() => router.push("/paywall")}
+                    dark={dark}
+                  />
+                  <TouchableOpacity
+                    onPress={() => router.push("/paywall")}
+                    activeOpacity={0.7}
+                    style={[styles.row, { borderBottomWidth: 0 }]}
+                  >
+                    <Text style={styles.upgradeText}>Upgrade to Premium</Text>
+                    <Text style={styles.rowChevron}>›</Text>
+                  </TouchableOpacity>
+                </>
               )}
-            </TouchableOpacity>
-          </View>
-        </MotiView>
+            </View>
+          </MotiView>
 
-        <Text style={styles.version}>BetterChoice · v1.0.0</Text>
-      </ScrollView>
+          {/* Account */}
+          <MotiView
+            from={{ opacity: 0, translateY: 16 }}
+            animate={{ opacity: 1, translateY: 0 }}
+            transition={timing(500, 240)}
+          >
+            <SectionHeader label="ACCOUNT" dark={dark} />
+            <View style={[styles.card, dark && styles.cardDark]}>
+              <TouchableOpacity
+                onPress={handleLogout}
+                disabled={logoutLoading}
+                activeOpacity={0.7}
+                style={[styles.row, { borderBottomWidth: 0 }]}
+              >
+                {logoutLoading ? (
+                  <ActivityIndicator color="#e05555" style={{ flex: 1 }} />
+                ) : (
+                  <Text style={styles.logoutText}>Log out</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </MotiView>
 
-      {/* Modals */}
-      {activeField && fieldMeta[activeField] && (
-        <InputModal
-          visible={inputModal.visible}
-          label={fieldMeta[activeField].label}
-          value={fieldMeta[activeField].value}
-          unit={fieldMeta[activeField].unit}
-          onSave={fieldMeta[activeField].setter}
-          onClose={() => setInputModal({ visible: false, field: null })}
+          <Text style={styles.version}>BetterChoice · v1.0.0</Text>
+        </ScrollView>
+
+        {/* Modals */}
+        {activeField && fieldMeta[activeField] && (
+          <InputModal
+            visible={inputModal.visible}
+            label={fieldMeta[activeField].label}
+            value={fieldMeta[activeField].value}
+            unit={fieldMeta[activeField].unit}
+            onSave={fieldMeta[activeField].setter}
+            onClose={() => setInputModal({ visible: false, field: null })}
+            dark={dark}
+          />
+        )}
+        <OptionPicker
+          visible={genderPicker}
+          title="Select gender"
+          options={GENDERS}
+          selected={gender}
+          onSelect={(v) => {
+            markDirty(setGender)(v);
+          }}
+          onClose={() => setGenderPicker(false)}
           dark={dark}
         />
-      )}
-      <OptionPicker
-        visible={genderPicker}
-        title="Select gender"
-        options={GENDERS}
-        selected={gender}
-        onSelect={(v) => {
-          markDirty(setGender)(v);
-        }}
-        onClose={() => setGenderPicker(false)}
-        dark={dark}
-      />
-      <OptionPicker
-        visible={goalPicker}
-        title="Select goal"
-        options={GOALS}
-        selected={goal}
-        onSelect={(v) => {
-          markDirty(setGoal)(v);
-        }}
-        onClose={() => setGoalPicker(false)}
-        dark={dark}
-      />
-      <OptionPicker
-        visible={activityPicker}
-        title="Activity level"
-        options={ACTIVITY_LEVELS}
-        selected={activityLevel}
-        onSelect={(v) => {
-          markDirty(setActivityLevel)(v);
-        }}
-        onClose={() => setActivityPicker(false)}
-        dark={dark}
-      />
-    </SafeAreaView>
+        <OptionPicker
+          visible={goalPicker}
+          title="Select goal"
+          options={GOALS}
+          selected={goal}
+          onSelect={(v) => {
+            markDirty(setGoal)(v);
+          }}
+          onClose={() => setGoalPicker(false)}
+          dark={dark}
+        />
+        <OptionPicker
+          visible={activityPicker}
+          title="Activity level"
+          options={ACTIVITY_LEVELS}
+          selected={activityLevel}
+          onSelect={(v) => {
+            markDirty(setActivityLevel)(v);
+          }}
+          onClose={() => setActivityPicker(false)}
+          dark={dark}
+        />
+      </SafeAreaView>
+    </SwipeToHome>
   );
 }
 
