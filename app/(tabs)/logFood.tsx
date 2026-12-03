@@ -1,4 +1,5 @@
 import { IP } from "@/constants/IP";
+import { SwipeToHome } from "@/components/swipe-to-home";
 import { useAuth } from "@/services/AuthContext";
 import { checkAndNotifyGoalStatus } from "@/services/notifications";
 import { uploadMealImage } from "@/services/storage";
@@ -7,7 +8,7 @@ import { useTheme } from "@/services/ThemeContext";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
 import { LinearGradient } from "expo-linear-gradient";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import {
   Barcode,
   CookingPot,
@@ -21,7 +22,7 @@ import {
   Search,
 } from "lucide-react-native";
 import { MotiView } from "moti";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -927,9 +928,18 @@ export default function LogFoodScreen() {
     }
   };
 
-  useEffect(() => {
-    fetchRecentMeals();
-  }, []);
+  // This is a tab, so it stays mounted: reload recent items each time it's
+  // shown, and start with a clean search after leaving.
+  useFocusEffect(
+    useCallback(() => {
+      fetchRecentMeals();
+      return () => {
+        if (searchTimeout.current) clearTimeout(searchTimeout.current);
+        setQuery("");
+        setResults([]);
+      };
+    }, []),
+  );
   // ── Search ──────────────────────────────────────────────────────────────────
   const handleSearch = (text: string) => {
     setQuery(text);
@@ -1030,148 +1040,153 @@ export default function LogFoodScreen() {
   };
 
   return (
-    <SafeAreaView
-      style={[styles.root, dark && styles.rootDark]}
-      edges={["top"]}
-    >
-      <FlatList
-        data={query.length > 0 ? results : meals}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.listContent}
-        keyboardShouldPersistTaps="handled"
-        stickyHeaderIndices={[0]}
-        ListHeaderComponent={
-          <View
-            style={{
-              backgroundColor: dark ? "#0a2318" : C.bg,
-              paddingBottom: 10,
-            }}
-          >
-            <MotiView
-              from={{ opacity: 0, translateY: -10 }}
-              animate={{ opacity: 1, translateY: 0 }}
-              style={styles.header}
-            >
-              <Text
-                style={[styles.headerTitle, dark && styles.headerTitleDark]}
-              >
-                Log Food
-              </Text>
-              <Text style={[styles.headerSub, dark && styles.headerSubDark]}>
-                {new Date().toLocaleDateString("en-AU", {
-                  weekday: "long",
-                  day: "numeric",
-                  month: "short",
-                })}
-              </Text>
-            </MotiView>
-
-            {/* Search Section */}
-            <View style={styles.searchSection}>
-              <View style={[styles.searchBar, dark && styles.searchBarDark]}>
-                <Search color={dark ? "white" : "black"} size={20} />
-                <TextInput
-                  style={[styles.searchInput, dark && styles.searchInputDark]}
-                  placeholder="Search food..."
-                  value={query}
-                  onChangeText={handleSearch}
-                  placeholderTextColor={dark ? "#aaaaaa" : C.textLight}
-                />
-                {searching && (
-                  <ActivityIndicator color={C.primary} size="small" />
-                )}
-              </View>
-
-              <View style={styles.actionBtns}>
-                <TouchableOpacity
-                  onPress={() => setShowBarcode(true)}
-                  style={styles.actionBtn}
-                >
-                  <LinearGradient
-                    colors={["#2db87a", "#1a6644"]}
-                    style={styles.actionBtnGrad}
-                  >
-                    <Barcode color="#ffffff" size={20} />
-                    <Text style={styles.actionBtnLabel}>Barcode</Text>
-                  </LinearGradient>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  onPress={() => setShowAI(true)}
-                  style={styles.actionBtn}
-                >
-                  <LinearGradient
-                    colors={["#2db87a", "#1a6644"]}
-                    style={styles.actionBtnGrad}
-                  >
-                    <ScanSearch color="#ffffff" size={20} />
-                    <Text style={styles.actionBtnLabel}>AI Photo</Text>
-                  </LinearGradient>
-                </TouchableOpacity>
-              </View>
-            </View>
-
-            {/* The Result Label */}
-            <Text
-              style={[
-                styles.listHeader,
-                dark && styles.listHeaderDark,
-                { marginTop: 15, paddingHorizontal: 20 },
-              ]}
-            >
-              {query.length > 0 ? "Search Results" : "Recent items"}
-            </Text>
-          </View>
-        }
-        renderItem={({ item }) => (
-          <View style={{ paddingHorizontal: 20, marginTop: 5 }}>
-            <FoodRow
-              item={item}
-              onPress={() => {
-                setIsRecent(query.length === 0);
-                openDetail(item);
+    <SwipeToHome>
+      <SafeAreaView
+        style={[styles.root, dark && styles.rootDark]}
+        edges={["top"]}
+      >
+        <FlatList
+          data={query.length > 0 ? results : meals}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={styles.listContent}
+          keyboardShouldPersistTaps="handled"
+          stickyHeaderIndices={[0]}
+          ListHeaderComponent={
+            <View
+              style={{
+                backgroundColor: dark ? "#0a2318" : C.bg,
+                paddingBottom: 10,
               }}
-            />
-          </View>
-        )}
-        ListEmptyComponent={() =>
-          !searching ? (
-            <View style={styles.emptySearch}>
-              <Text style={styles.emptySearchEmoji}>
-                <Rat size={60} color={dark ? "white" : "black"} />
-              </Text>
-              <Text
-                style={{ color: dark ? "white" : "black", fontWeight: "bold" }}
+            >
+              <MotiView
+                from={{ opacity: 0, translateY: -10 }}
+                animate={{ opacity: 1, translateY: 0 }}
+                style={styles.header}
               >
-                No items found
+                <Text
+                  style={[styles.headerTitle, dark && styles.headerTitleDark]}
+                >
+                  Log Food
+                </Text>
+                <Text style={[styles.headerSub, dark && styles.headerSubDark]}>
+                  {new Date().toLocaleDateString("en-AU", {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "short",
+                  })}
+                </Text>
+              </MotiView>
+
+              {/* Search Section */}
+              <View style={styles.searchSection}>
+                <View style={[styles.searchBar, dark && styles.searchBarDark]}>
+                  <Search color={dark ? "white" : "black"} size={20} />
+                  <TextInput
+                    style={[styles.searchInput, dark && styles.searchInputDark]}
+                    placeholder="Search food..."
+                    value={query}
+                    onChangeText={handleSearch}
+                    placeholderTextColor={dark ? "#aaaaaa" : C.textLight}
+                  />
+                  {searching && (
+                    <ActivityIndicator color={C.primary} size="small" />
+                  )}
+                </View>
+
+                <View style={styles.actionBtns}>
+                  <TouchableOpacity
+                    onPress={() => setShowBarcode(true)}
+                    style={styles.actionBtn}
+                  >
+                    <LinearGradient
+                      colors={["#2db87a", "#1a6644"]}
+                      style={styles.actionBtnGrad}
+                    >
+                      <Barcode color="#ffffff" size={20} />
+                      <Text style={styles.actionBtnLabel}>Barcode</Text>
+                    </LinearGradient>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    onPress={() => setShowAI(true)}
+                    style={styles.actionBtn}
+                  >
+                    <LinearGradient
+                      colors={["#2db87a", "#1a6644"]}
+                      style={styles.actionBtnGrad}
+                    >
+                      <ScanSearch color="#ffffff" size={20} />
+                      <Text style={styles.actionBtnLabel}>AI Photo</Text>
+                    </LinearGradient>
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              {/* The Result Label */}
+              <Text
+                style={[
+                  styles.listHeader,
+                  dark && styles.listHeaderDark,
+                  { marginTop: 15, paddingHorizontal: 20 },
+                ]}
+              >
+                {query.length > 0 ? "Search Results" : "Recent items"}
               </Text>
             </View>
-          ) : null
-        }
-      />
+          }
+          renderItem={({ item }) => (
+            <View style={{ paddingHorizontal: 20, marginTop: 5 }}>
+              <FoodRow
+                item={item}
+                onPress={() => {
+                  setIsRecent(query.length === 0);
+                  openDetail(item);
+                }}
+              />
+            </View>
+          )}
+          ListEmptyComponent={() =>
+            !searching ? (
+              <View style={styles.emptySearch}>
+                <Text style={styles.emptySearchEmoji}>
+                  <Rat size={60} color={dark ? "white" : "black"} />
+                </Text>
+                <Text
+                  style={{
+                    color: dark ? "white" : "black",
+                    fontWeight: "bold",
+                  }}
+                >
+                  No items found
+                </Text>
+              </View>
+            ) : null
+          }
+        />
 
-      {/* --- MODALS (Stay at the bottom) --- */}
-      <FoodDetailSheet
-        item={selectedItem}
-        visible={showDetail}
-        isRecent={isRecent}
-        onClose={() => setShowDetail(false)}
-        onAdd={handleAddFood}
-      />
-      <BarcodeScannerModal
-        visible={showBarcode}
-        onClose={() => setShowBarcode(false)}
-        onFound={openDetail}
-      />
-      <AIPhotoModal
-        visible={showAI}
-        onClose={() => setShowAI(false)}
-        onResult={(item, url) => {
-          setAiImageUrl(url);
-          openDetail(item);
-        }}
-      />
-    </SafeAreaView>
+        {/* --- MODALS (Stay at the bottom) --- */}
+        <FoodDetailSheet
+          item={selectedItem}
+          visible={showDetail}
+          isRecent={isRecent}
+          onClose={() => setShowDetail(false)}
+          onAdd={handleAddFood}
+        />
+        <BarcodeScannerModal
+          visible={showBarcode}
+          onClose={() => setShowBarcode(false)}
+          onFound={openDetail}
+        />
+        <AIPhotoModal
+          visible={showAI}
+          onClose={() => setShowAI(false)}
+          onResult={(item, url) => {
+            setAiImageUrl(url);
+            openDetail(item);
+          }}
+        />
+      </SafeAreaView>
+    </SwipeToHome>
   );
 }
 

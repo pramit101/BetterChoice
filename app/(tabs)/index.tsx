@@ -1044,7 +1044,7 @@ export default function HomeScreen() {
             style={{ marginBottom: 10 }}
           >
             <TouchableOpacity
-              onPress={() => router.push("../Screens/logFood")}
+              onPress={() => router.push("/logFood")}
               activeOpacity={0.85}
               style={styles.logBtnWrap}
             >

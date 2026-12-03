@@ -38,6 +38,13 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="logFood"
+        // Reachable from Home, but no tab button of its own. Don't use
+        // `href: null` here: this expo-router version redirects hidden tabs
+        // to the first tab, so Log Food would bounce straight back to Home.
+        options={{ tabBarButton: () => null }}
+      />
+      <Tabs.Screen
         name="settings"
         options={{
           title: "Settings",
