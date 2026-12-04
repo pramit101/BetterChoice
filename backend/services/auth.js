@@ -35,3 +35,31 @@ export async function requireAuth(req, res, next) {
     res.status(401).json({ error: "Invalid or expired auth token" });
   }
 }
+
+// Routes anyone can call without signing in.
+const PUBLIC_PATHS = new Set(["/health", "/api/webhooks/revenuecat"]);
+
+/**
+ * App-wide gate: every route except PUBLIC_PATHS needs a valid token, and a
+ * `firebaseUid` sent in the body must be the signed-in user's own uid.
+ * URL params are checked by `ownUidParam` (see server.js).
+ */
+export function authGate(req, res, next) {
+  if (PUBLIC_PATHS.has(req.path)) return next();
+
+  requireAuth(req, res, () => {
+    const bodyUid = req.body?.firebaseUid;
+    if (bodyUid !== undefined && bodyUid !== req.firebaseUid) {
+      return res.status(403).json({ error: "Not allowed for this user" });
+    }
+    next();
+  });
+}
+
+/** `app.param` handler: a uid in the URL must be the signed-in user's. */
+export function ownUidParam(req, res, next, value) {
+  if (value !== req.firebaseUid) {
+    return res.status(403).json({ error: "Not allowed for this user" });
+  }
+  next();
+}

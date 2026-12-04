@@ -4,7 +4,8 @@ import * as dotenv from "dotenv";
 import express from "express";
 import { generateMealPlanPrompt, imagePrompt } from "./ai.ts";
 import customFoods from "./customFoods.js";
-import { requireAuth } from "./services/auth.js";
+import { deleteAccountData } from "./services/account.js";
+import { authGate, ownUidParam } from "./services/auth.js";
 import {
   handleRevenueCatEvent,
   isAuthorizedWebhook,
@@ -26,6 +27,11 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 // Used by the host to check the server is up (no database call, so it stays cheap).
 app.get("/health", (req, res) => res.json({ ok: true }));
+
+// Everything below needs a signed-in user, and can only touch that user's data.
+app.use(authGate);
+app.param("firebaseUid", ownUidParam);
+app.param("uid", ownUidParam);
 const USDA_KEY = process.env.USDA_KEY;
 
 /** Start of calendar day in the server’s local timezone (must match exercise `date` storage). */
@@ -361,7 +367,7 @@ app.get("/api/food/search", async (req, res) => {
   res.json([...customMatches, ...results]);
 });
 
-app.post("/api/food/analyse-photo", requireAuth, async (req, res) => {
+app.post("/api/food/analyse-photo", async (req, res) => {
   const { imageBase64 } = req.body;
   const { firebaseUid } = req;
 
@@ -444,8 +450,21 @@ app.post("/api/webhooks/revenuecat", async (req, res) => {
   }
 });
 
+// ── Account deletion ──────────────────────────────────────────────────────────
+// Deletes the signed-in user's data. The app then deletes their Firebase login.
+app.delete("/api/account", async (req, res) => {
+  try {
+    const result = await deleteAccountData(req.firebaseUid);
+    console.log(`Account deleted for ${req.firebaseUid}:`, result);
+    res.json(result);
+  } catch (error) {
+    console.error("Account deletion failed:", error);
+    res.status(500).json({ error: "Failed to delete account" });
+  }
+});
+
 // ── Subscription / AI scan quota ──────────────────────────────────────────────
-app.get("/api/subscription", requireAuth, async (req, res) => {
+app.get("/api/subscription", async (req, res) => {
   const { firebaseUid } = req;
 
   try {
@@ -797,6 +816,12 @@ app.get("/api/meals/recent/:firebaseUid", async (req, res) => {
 app.delete("/api/meals/item/:mealItemId", async (req, res) => {
   const { mealItemId } = req.params;
   try {
+    // Only delete items from the signed-in user's own meals.
+    const owned = await prisma.mealItem.findFirst({
+      where: { id: mealItemId, meal: { user: { firebaseUid: req.firebaseUid } } },
+    });
+    if (!owned) return res.status(404).json({ error: "Meal item not found" });
+
     const deleted = await prisma.mealItem.delete({
       where: { id: mealItemId },
     });

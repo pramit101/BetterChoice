@@ -1,4 +1,5 @@
 import { IP } from "@/constants/IP";
+import { authFetch } from "@/services/api";
 import { SwipeToHome } from "@/components/swipe-to-home";
 import { useAuth } from "@/services/AuthContext";
 import { checkAndNotifyGoalStatus } from "@/services/notifications";
@@ -692,13 +693,9 @@ function AIPhotoModal({
       const imageUrl = await uploadMealImage(base64, user?.uid ?? "unknown");
 
       // Send to Gemini for analysis
-      const idToken = await user?.getIdToken();
-      const res = await fetch(`${IP}/api/food/analyse-photo`, {
+      const res = await authFetch(`${IP}/api/food/analyse-photo`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${idToken}`,
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ imageBase64: base64, imageUrl }),
       });
 
@@ -919,7 +916,7 @@ export default function LogFoodScreen() {
 
   const fetchRecentMeals = async () => {
     try {
-      const res = await fetch(`${IP}/api/meals/recent/${user?.uid}`);
+      const res = await authFetch(`${IP}/api/meals/recent/${user?.uid}`);
       if (!res.ok) return;
       const data = await res.json();
       setMeals(data);
@@ -953,7 +950,7 @@ export default function LogFoodScreen() {
     searchTimeout.current = setTimeout(async () => {
       setSearching(true);
       try {
-        const res = await fetch(
+        const res = await authFetch(
           `${IP}/api/food/search?q=${encodeURIComponent(text)}`,
         );
         const data = await res.json();
@@ -975,7 +972,7 @@ export default function LogFoodScreen() {
     const isServingBased = item.per !== "100g";
 
     if (isRecent) {
-      await fetch(`${IP}/api/meals/recent/log`, {
+      await authFetch(`${IP}/api/meals/recent/log`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -988,7 +985,7 @@ export default function LogFoodScreen() {
         }),
       });
     } else {
-      await fetch(`${IP}/api/meals/log`, {
+      await authFetch(`${IP}/api/meals/log`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(

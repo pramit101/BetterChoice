@@ -1,4 +1,5 @@
 import { onAuthStateChanged, User } from "firebase/auth";
+import { authFetch } from "@/services/api";
 import { createContext, useContext, useEffect, useState } from "react";
 import { IP } from "../constants/IP";
 import { auth } from "../fireconfig";
@@ -40,7 +41,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const fetchProfile = async (u: User) => {
     try {
       // Added :3000 assuming your Express server runs on that port
-      const response = await fetch(`${IP}/api/user/${u.uid}`);
+      const response = await authFetch(`${IP}/api/user/${u.uid}`);
       if (response.status === 404) {
         // New user — not in DB yet, not a server error
         setProfile({ isOnboarded: false });

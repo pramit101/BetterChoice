@@ -1,4 +1,5 @@
 import { timing } from "@/services/moti";
+import { authFetch } from "@/services/api";
 import { SwipeToHome } from "@/components/swipe-to-home";
 import { useTheme } from "@/services/ThemeContext";
 import { LinearGradient } from "expo-linear-gradient";
@@ -23,6 +24,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { IP } from "../../constants/IP";
 import { useAuth } from "../../services/AuthContext";
+import { deleteAccount } from "../../services/account";
 import { logOut } from "../../services/authprovider";
 import { planEvents } from "../../services/planEvents";
 import { manageSubscription } from "../../services/purchases";
@@ -241,6 +243,117 @@ function InputModal({
   );
 }
 
+function DeleteAccountModal({
+  visible,
+  onClose,
+  isPremium,
+  dark,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  isPremium: boolean;
+  dark: boolean;
+}) {
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const close = () => {
+    if (deleting) return;
+    setPassword("");
+    setError(null);
+    onClose();
+  };
+
+  const handleDelete = async () => {
+    setDeleting(true);
+    setError(null);
+    try {
+      // On success Firebase signs the user out and the app returns to sign-up.
+      await deleteAccount(password);
+    } catch (e: any) {
+      setError(e?.message ?? "Something went wrong. Please try again.");
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      onRequestClose={close}
+    >
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+      >
+        <Pressable style={styles.modalOverlay} onPress={close}>
+          <Pressable style={[styles.modalSheet, dark && styles.modalSheetDark]}>
+            <View style={styles.modalHandle} />
+            <Text style={[styles.modalTitle, dark && styles.modalTitleDark]}>
+              Delete account
+            </Text>
+            <Text style={[styles.deleteBody, dark && styles.deleteBodyDark]}>
+              This permanently deletes your profile, meal and exercise history,
+              photos and plan. It can&apos;t be undone.
+            </Text>
+            {isPremium && (
+              <View style={styles.deleteNotice}>
+                <Text style={styles.deleteNoticeText}>
+                  Deleting your account doesn&apos;t cancel your Premium
+                  subscription. Cancel it first in Settings → Manage
+                  subscription, or in your Apple ID settings.
+                </Text>
+              </View>
+            )}
+            <View style={[styles.inputWrap, dark && styles.inputWrapDark]}>
+              <TextInput
+                style={[styles.modalInput, dark && styles.modalInputDark]}
+                value={password}
+                onChangeText={(v) => {
+                  setPassword(v);
+                  setError(null);
+                }}
+                placeholder="Enter your password to confirm"
+                placeholderTextColor={dark ? "#4a7a61" : "#7aaa91"}
+                secureTextEntry
+                autoCapitalize="none"
+                autoComplete="current-password"
+                textContentType="password"
+                editable={!deleting}
+              />
+            </View>
+            {error && <Text style={styles.deleteError}>{error}</Text>}
+            <TouchableOpacity
+              onPress={handleDelete}
+              disabled={!password || deleting}
+              activeOpacity={0.85}
+              style={[
+                styles.deleteBtn,
+                (!password || deleting) && { opacity: 0.5 },
+              ]}
+            >
+              {deleting ? (
+                <ActivityIndicator color="#fff" />
+              ) : (
+                <Text style={styles.modalSaveText}>Delete my account</Text>
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={close}
+              style={styles.modalCancel}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.modalCancelText}>Cancel</Text>
+            </TouchableOpacity>
+          </Pressable>
+        </Pressable>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+}
+
 // ─── Main Screen ──────────────────────────────────────────────────────────────
 
 export default function Settings() {
@@ -252,6 +365,7 @@ export default function Settings() {
 
   const [saving, setSaving] = useState(false);
   const [logoutLoading, setLogoutLoading] = useState(false);
+  const [showDelete, setShowDelete] = useState(false);
   const [dirty, setDirty] = useState(false);
 
   // Local editable state — seeded from profile on mount
@@ -274,7 +388,7 @@ export default function Settings() {
   // Fetch fresh profile data directly (AuthContext profile may be partial)
   useEffect(() => {
     if (!user) return;
-    fetch(`${IP}/api/user/${user.uid}`)
+    authFetch(`${IP}/api/user/${user.uid}`)
       .then((r) => r.json())
       .then((data) => {
         setAge(String(data.age ?? ""));
@@ -296,7 +410,7 @@ export default function Settings() {
     if (!user) return;
     setSaving(true);
     try {
-      const res = await fetch(`${IP}/api/profile/${user.uid}`, {
+      const res = await authFetch(`${IP}/api/profile/${user.uid}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -573,13 +687,20 @@ export default function Settings() {
                 onPress={handleLogout}
                 disabled={logoutLoading}
                 activeOpacity={0.7}
-                style={[styles.row, { borderBottomWidth: 0 }]}
+                style={[styles.row, dark && styles.rowDark]}
               >
                 {logoutLoading ? (
                   <ActivityIndicator color="#e05555" style={{ flex: 1 }} />
                 ) : (
                   <Text style={styles.logoutText}>Log out</Text>
                 )}
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => setShowDelete(true)}
+                activeOpacity={0.7}
+                style={[styles.row, { borderBottomWidth: 0 }]}
+              >
+                <Text style={styles.deleteRowText}>Delete account</Text>
               </TouchableOpacity>
             </View>
           </MotiView>
@@ -588,6 +709,12 @@ export default function Settings() {
         </ScrollView>
 
         {/* Modals */}
+        <DeleteAccountModal
+          visible={showDelete}
+          onClose={() => setShowDelete(false)}
+          isPremium={isPremium}
+          dark={dark}
+        />
         {activeField && fieldMeta[activeField] && (
           <InputModal
             visible={inputModal.visible}
@@ -730,6 +857,29 @@ const styles = StyleSheet.create({
   },
   saveBtnText: { color: "#fff", fontSize: 15, fontWeight: "600" },
 
+  deleteRowText: { fontSize: 15, color: "#e05555" },
+  deleteBody: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: "#3d6b55",
+    marginBottom: 14,
+  },
+  deleteBodyDark: { color: "#9ccdb4" },
+  deleteNotice: {
+    backgroundColor: "rgba(224,85,85,0.1)",
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 14,
+  },
+  deleteNoticeText: { fontSize: 13, lineHeight: 18, color: "#c24444" },
+  deleteError: { color: "#e05555", fontSize: 13, marginTop: -4, marginBottom: 10 },
+  deleteBtn: {
+    backgroundColor: "#e05555",
+    borderRadius: 16,
+    paddingVertical: 15,
+    alignItems: "center",
+    marginTop: 4,
+  },
   upgradeText: { fontSize: 15, fontWeight: "600", color: "#2db87a" },
   logoutText: { fontSize: 15, fontWeight: "600", color: "#e05555" },
   version: {
