@@ -71,7 +71,7 @@ npx expo run:ios --device
 On the iPhone: Settings → App Store → **Sandbox Account** → sign in with the sandbox tester.
 
 Then check:
-- [ ] Use 5 AI scans → paywall opens
+- [ ] Use 1 AI scan → paywall opens
 - [ ] Buy yearly → "Activating…" → paywall closes, Settings shows *Premium · Yearly*
 - [ ] Scan counter shows "149 scans left this month"
 - [ ] Delete and reinstall → **Restore purchases** brings Premium back
