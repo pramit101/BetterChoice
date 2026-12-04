@@ -718,6 +718,7 @@ app.get("/api/meals/date/:firebaseUid/:date", async (req, res) => {
       totalCarbs += carb;
       totalFat += fat;
       return {
+        MealId: item.id,
         name: item.foodItem.name,
         quantity: item.quantity,
         unit: item.unit,
@@ -725,7 +726,7 @@ app.get("/api/meals/date/:firebaseUid/:date", async (req, res) => {
         protein: pro,
         carbs: carb,
         fat: fat,
-        imageUri: meal.imageUri ?? null,
+        imageUri: item.foodItem.imageUri ?? null,
         per: item.foodItem.isCustom ? "1 serving" : "100g",
         source: item.foodItem.isCustom ? "ai" : "usda",
       };
