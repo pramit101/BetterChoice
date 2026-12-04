@@ -1,4 +1,5 @@
 import { IP } from "@/constants/IP";
+import { authFetch } from "@/services/api";
 import { useAuth } from "@/services/AuthContext";
 import { spring, timing } from "@/services/moti";
 import { planEvents } from "@/services/planEvents";
@@ -405,7 +406,7 @@ function MealSectionCard({
     if (!selectedItem) return;
     setDeleting(true);
     try {
-      await fetch(`${IP}/api/meals/item/${selectedItem.MealId}`, {
+      await authFetch(`${IP}/api/meals/item/${selectedItem.MealId}`, {
         method: "DELETE",
       });
       setSelectedItem(null);
@@ -629,7 +630,7 @@ export default function HomeScreen() {
   const fetchTodaysExercise = useCallback(async () => {
     if (!user?.uid) return;
     try {
-      const res = await fetch(`${IP}/exercise/${user.uid}`);
+      const res = await authFetch(`${IP}/exercise/${user.uid}`);
       const data = await res.json();
       if (!res.ok) return;
       const total =
@@ -657,7 +658,7 @@ export default function HomeScreen() {
         ? `${IP}/api/meals/today/${user.uid}`
         : `${IP}/api/meals/date/${user.uid}/${date}`;
       try {
-        const res = await fetch(url);
+        const res = await authFetch(url);
         const data = await res.json();
         setLogged(data.totals);
         setMeals(data.meals);
@@ -671,7 +672,7 @@ export default function HomeScreen() {
   const fetchWeekSummary = useCallback(async () => {
     if (!user?.uid) return;
     try {
-      const res = await fetch(`${IP}/api/meals/week-summary/${user.uid}`);
+      const res = await authFetch(`${IP}/api/meals/week-summary/${user.uid}`);
       const data = await res.json();
       setWeekSummary(data);
     } catch (e) {
@@ -684,7 +685,7 @@ export default function HomeScreen() {
     hasFetchedPlan.current = true;
     setLoading(true);
     try {
-      const res = await fetch(`${IP}/api/health-plan/${user?.uid}`);
+      const res = await authFetch(`${IP}/api/health-plan/${user?.uid}`);
       const data = await res.json();
       if (res.ok) setPlan(data);
       else hasFetchedPlan.current = false;
@@ -782,7 +783,7 @@ export default function HomeScreen() {
       return;
     }
     try {
-      const res = await fetch(`${IP}/saveExercise`, {
+      const res = await authFetch(`${IP}/saveExercise`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ firebaseUid: user.uid, burned: n }),

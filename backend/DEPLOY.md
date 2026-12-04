@@ -21,7 +21,14 @@ GEMINI_API_KEY=
 USDA_KEY=
 FIREBASE_PROJECT_ID=
 REVENUECAT_WEBHOOK_AUTH=
+SUPABASE_URL=
+SUPABASE_SERVICE_ROLE_KEY=
 ```
+
+The last two let account deletion remove the user's meal photos from Supabase
+Storage (Supabase → Project Settings → API → `service_role` key). Without them,
+accounts are still deleted but photos are left behind. Keep the service role key
+server-side only; never put it in the app's `.env`.
 
 Don't set `PORT`; Railway provides it.
 

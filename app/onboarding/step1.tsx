@@ -1,4 +1,5 @@
 import { useAuth } from "@/services/AuthContext";
+import { authFetch } from "@/services/api";
 import { useTheme } from "@/services/ThemeContext";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { router } from "expo-router";
@@ -117,7 +118,7 @@ export default function OnboardingStep1() {
 
     router.push("/onboarding/step2");
     try {
-      await fetch(`${IP}/api/onboarding`, {
+      await authFetch(`${IP}/api/onboarding`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

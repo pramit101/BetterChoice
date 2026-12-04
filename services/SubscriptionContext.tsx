@@ -1,4 +1,5 @@
 import { IP } from "@/constants/IP";
+import { authFetch } from "@/services/api";
 import { useAuth } from "@/services/AuthContext";
 import {
   identifyPurchaser,
@@ -47,9 +48,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
   const refresh = useCallback(async () => {
     if (!user) return null;
     try {
-      const res = await fetch(`${IP}/api/subscription`, {
-        headers: { Authorization: `Bearer ${await user.getIdToken()}` },
-      });
+      const res = await authFetch(`${IP}/api/subscription`);
       if (!res.ok) return null;
       const data: ScanQuota = await res.json();
       setQuota(data);

@@ -1,4 +1,5 @@
 import { useAuth } from "@/services/AuthContext";
+import { authFetch } from "@/services/api";
 import { spring, timing } from "@/services/moti";
 import { useTheme } from "@/services/ThemeContext";
 import { LinearGradient } from "expo-linear-gradient";
@@ -75,7 +76,7 @@ export default function OnboardingStep2() {
 
     const poll = async () => {
       try {
-        const res = await fetch(`${IP}/api/health-plan/${user.uid}`);
+        const res = await authFetch(`${IP}/api/health-plan/${user.uid}`);
 
         if (res.ok) {
           const data = await res.json();
@@ -116,7 +117,7 @@ export default function OnboardingStep2() {
   const handleContinue = async () => {
     setCompleting(true);
     try {
-      const response = await fetch(
+      const response = await authFetch(
         `${IP}/api/complete-onboarding/${user?.uid}`,
         { method: "POST" },
       );

@@ -1,4 +1,5 @@
 import * as Device from "expo-device";
+import { authFetch } from "@/services/api";
 import * as Notifications from "expo-notifications";
 import { IP as API_BASE } from "@/constants/IP";
 import { Platform } from "react-native";
@@ -45,7 +46,7 @@ async function registerTokenWithServer(
   firebaseUid: string,
   pushToken: string,
 ): Promise<void> {
-  await fetch(`${API_BASE}/api/notifications/token`, {
+  await authFetch(`${API_BASE}/api/notifications/token`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ firebaseUid, pushToken }),
@@ -122,7 +123,7 @@ export async function checkAndNotifyGoalStatus(
   firebaseUid: string,
 ): Promise<void> {
   try {
-    const res = await fetch(
+    const res = await authFetch(
       `${API_BASE}/api/notifications/status/${firebaseUid}`,
     );
     if (!res.ok) return;
