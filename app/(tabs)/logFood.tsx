@@ -645,6 +645,16 @@ function AIPhotoModal({
   const { quota, setQuota } = useSubscription();
   const router = useRouter();
 
+  // The modal stays mounted between opens, so start fresh each time it closes
+  // (after "Use This Estimate", the close button, or leaving the tab).
+  useEffect(() => {
+    if (!visible) {
+      setStatus("idle");
+      setResult(null);
+      setImageUri(null);
+    }
+  }, [visible]);
+
   const handleLimitReached = (q: ScanQuota) => {
     if (q.tier === "FREE") {
       onClose();
@@ -774,8 +784,8 @@ function AIPhotoModal({
                 <Text style={styles.aiPhotoBtnSub}>
                   {quota
                     ? quota.tier === "FREE"
-                      ? `${quota.remaining} of ${quota.limit} free scans left`
-                      : `${quota.remaining} scans left this month`
+                      ? `${quota.remaining} of ${quota.limit} free ${quota.remaining === 1 ? "scan" : "scans"} left`
+                      : `${quota.remaining} ${quota.remaining === 1 ? "scan" : "scans"} left this month`
                     : "(requires camera permission)"}
                 </Text>
               </LinearGradient>
@@ -934,6 +944,7 @@ export default function LogFoodScreen() {
         if (searchTimeout.current) clearTimeout(searchTimeout.current);
         setQuery("");
         setResults([]);
+        setShowAI(false);
       };
     }, []),
   );

@@ -1,6 +1,6 @@
 import prisma from "./db.js";
 
-export const FREE_SCAN_LIMIT = 5; // lifetime
+export const FREE_SCAN_LIMIT = 1; // lifetime
 export const PREMIUM_MONTHLY_SCAN_LIMIT = 150; // per calendar month (UTC)
 
 // Statuses that still grant access until currentPeriodEnd.

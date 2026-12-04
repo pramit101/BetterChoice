@@ -70,7 +70,6 @@ model Exercise {
   userId         String
   name           String?
   caloriesBurned Int
-  /// Start of calendar day (server local); one row per user per day for cumulative burn.
   date           DateTime @default(now())
   createdAt      DateTime @default(now())
   user           User     @relation(fields: [userId], references: [id])

@@ -15,5 +15,5 @@ export const TERMS_URL =
 export const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL ?? "";
 
 // Shown on the paywall; keep in sync with backend/services/entitlements.js.
-export const FREE_SCAN_LIMIT = 5;
+export const FREE_SCAN_LIMIT = 1;
 export const PREMIUM_MONTHLY_SCAN_LIMIT = 150;
