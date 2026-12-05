@@ -21,6 +21,10 @@ const AuthContext = createContext<{
   serverError: boolean;
   clearServerError: () => void;
   refreshProfile: () => Promise<void> | null;
+  /** Firebase's flag only updates after a reload, so it's tracked separately. */
+  emailVerified: boolean;
+  /** Reloads the user from Firebase; resolves to the latest verified state. */
+  checkEmailVerified: () => Promise<boolean>;
 }>({
   user: null,
   profile: null,
@@ -28,6 +32,8 @@ const AuthContext = createContext<{
   refreshProfile: async () => {},
   serverError: false,
   clearServerError: () => {},
+  emailVerified: false,
+  checkEmailVerified: async () => false,
 });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -36,6 +42,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   const [serverError, setServerError] = useState(false);
+  const [emailVerified, setEmailVerified] = useState(false);
+
+  const checkEmailVerified = async () => {
+    const current = auth.currentUser;
+    if (!current) return false;
+    try {
+      await current.reload();
+    } catch {
+      // Offline: keep the last known value.
+    }
+    const verified = !!auth.currentUser?.emailVerified;
+    setEmailVerified(verified);
+    if (verified) {
+      // Refresh the ID token so the server sees email_verified too.
+      auth.currentUser?.getIdToken(true).catch(() => {});
+    }
+    return verified;
+  };
   //LogBox.ignoreLogs(["TypeError: Network request failed"]);
 
   const fetchProfile = async (u: User) => {
@@ -73,6 +97,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (u) => {
       setUser(u);
+      setEmailVerified(!!u?.emailVerified);
       if (u) {
         await fetchProfile(u);
       } else {
@@ -92,6 +117,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         refreshProfile,
         serverError,
         clearServerError,
+        emailVerified,
+        checkEmailVerified,
       }}
     >
       {children}
