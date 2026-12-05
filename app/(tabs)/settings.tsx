@@ -1,5 +1,6 @@
 import { SwipeToHome } from "@/components/swipe-to-home";
 import { authFetch } from "@/services/api";
+import { openPrivacy, openTerms } from "@/services/legal";
 import { timing } from "@/services/moti";
 import { useTheme } from "@/services/ThemeContext";
 import { LinearGradient } from "expo-linear-gradient";
@@ -684,6 +685,30 @@ export default function Settings() {
                   </TouchableOpacity>
                 </>
               )}
+            </View>
+          </MotiView>
+
+          {/* Legal */}
+          <MotiView
+            from={{ opacity: 0, translateY: 16 }}
+            animate={{ opacity: 1, translateY: 0 }}
+            transition={timing(500, 220)}
+          >
+            <SectionHeader label="LEGAL" dark={dark} />
+            <View style={[styles.card, dark && styles.cardDark]}>
+              <ProfileRow
+                label="Privacy Policy"
+                value="View"
+                onPress={openPrivacy}
+                dark={dark}
+              />
+              <ProfileRow
+                label="Terms & Conditions"
+                value="View"
+                onPress={openTerms}
+                dark={dark}
+                last
+              />
             </View>
           </MotiView>
 

@@ -8,11 +8,14 @@ export const REVENUECAT_IOS_KEY = process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY ?? 
 // Must match the entitlement identifier in the RevenueCat dashboard.
 export const PREMIUM_ENTITLEMENT = "betterchoice_pro";
 
-// Apple requires both links on the paywall.
+// Apple requires both links on the paywall; also shown on sign-in/up and in
+// Settings. The .env values win; these defaults are the published documents.
 export const TERMS_URL =
-  process.env.EXPO_PUBLIC_TERMS_URL ??
-  "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/";
-export const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL ?? "";
+  process.env.EXPO_PUBLIC_TERMS_URL ||
+  "https://pramit101.github.io/betterchoice-legal/bc_tc.pdf";
+export const PRIVACY_URL =
+  process.env.EXPO_PUBLIC_PRIVACY_URL ||
+  "https://pramit101.github.io/betterchoice-legal/bc_pp.pdf";
 
 // Shown on the paywall; keep in sync with backend/services/entitlements.js.
 export const FREE_SCAN_LIMIT = 1;
