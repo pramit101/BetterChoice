@@ -17,7 +17,7 @@ import { useTheme } from "@/services/ThemeContext";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { Check, Sparkles, X } from "lucide-react-native";
+import { Check, Crown, X } from "lucide-react-native";
 import { MotiView } from "moti";
 import { useEffect, useState } from "react";
 import {
@@ -149,12 +149,17 @@ export default function PaywallScreen() {
           style={styles.hero}
         >
           <LinearGradient
-            colors={[C.primary, C.primaryDeep]}
+            colors={["#FDE68A", "#F5B41B", "#C98A0C"]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={styles.heroIcon}
           >
-            <Sparkles size={34} color="#fff" />
+            <Crown
+              size={38}
+              color="#ffffff"
+              fill="rgba(255,255,255,0.92)"
+              strokeWidth={1.75}
+            />
           </LinearGradient>
           <Text style={[styles.title, { color: text }]}>BetterChoice Premium</Text>
           <Text style={[styles.subtitle, { color: muted }]}>{subtitle}</Text>
@@ -358,7 +363,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 16,
-    shadowColor: C.primary,
+    shadowColor: "#C98A0C",
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.35,
     shadowRadius: 16,

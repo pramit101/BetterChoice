@@ -1,4 +1,5 @@
 import { LinearGradient } from "expo-linear-gradient";
+import { openPrivacy, openTerms } from "@/services/legal";
 import { router } from "expo-router";
 import { MotiView } from "moti";
 import { useRef, useState } from "react";
@@ -251,8 +252,12 @@ export default function SignUpScreen() {
 
         <Text style={styles.legal}>
           By continuing you agree to our{" "}
-          <Text style={styles.legalLink}>Terms</Text> &{" "}
-          <Text style={styles.legalLink}>Privacy</Text>
+          <Text style={styles.legalLink} onPress={openTerms}>
+            Terms
+          </Text> &{" "}
+          <Text style={styles.legalLink} onPress={openPrivacy}>
+            Privacy
+          </Text>
         </Text>
       </ScrollView>
     </KeyboardAvoidingView>

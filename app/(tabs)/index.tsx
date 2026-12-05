@@ -688,9 +688,12 @@ export default function HomeScreen() {
         : `${IP}/api/meals/date/${user.uid}/${date}`;
       try {
         const res = await authFetch(url);
+        // Keep the last good data on errors (server restarting, offline…)
+        // instead of storing an error body, which would crash the render.
+        if (!res.ok) return;
         const data = await res.json();
-        setLogged(data.totals);
-        setMeals(data.meals);
+        if (data?.totals) setLogged(data.totals);
+        if (Array.isArray(data?.meals)) setMeals(data.meals);
       } catch (e) {
         console.error(e);
       }
@@ -702,8 +705,9 @@ export default function HomeScreen() {
     if (!user?.uid) return;
     try {
       const res = await authFetch(`${IP}/api/meals/week-summary/${user.uid}`);
+      if (!res.ok) return;
       const data = await res.json();
-      setWeekSummary(data);
+      if (Array.isArray(data)) setWeekSummary(data);
     } catch (e) {
       console.error(e);
     }

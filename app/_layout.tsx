@@ -2,7 +2,12 @@ import { AuthProvider, useAuth } from "@/services/AuthContext";
 import { setupNotifications } from "@/services/notifications";
 import { SubscriptionProvider } from "@/services/SubscriptionContext";
 import { ThemeProvider, useTheme } from "@/services/ThemeContext";
-import { Stack, useRouter, useSegments } from "expo-router";
+import {
+  ErrorBoundaryProps,
+  Stack,
+  useRouter,
+  useSegments,
+} from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
@@ -155,6 +160,64 @@ function RootLayoutNav() {
   );
 }
 SplashScreen.preventAutoHideAsync();
+// Last-resort screen if anything below throws while rendering, instead of a
+// blank screen. Self-contained: it can't rely on the providers that failed.
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => {
+    console.error("Unhandled render error:", error);
+    SplashScreen.hideAsync().catch(() => {});
+  }, [error]);
+
+  return (
+    <View
+      style={{
+        flex: 1,
+        alignItems: "center",
+        justifyContent: "center",
+        padding: 32,
+        backgroundColor: "#F4FBF7",
+      }}
+    >
+      <Text style={{ fontSize: 40, marginBottom: 12 }}>🌿</Text>
+      <Text
+        style={{
+          fontSize: 20,
+          fontWeight: "700",
+          color: "#0a2318",
+          marginBottom: 8,
+          textAlign: "center",
+        }}
+      >
+        Something went wrong
+      </Text>
+      <Text
+        style={{
+          fontSize: 15,
+          color: "#3d6653",
+          textAlign: "center",
+          marginBottom: 24,
+        }}
+      >
+        Sorry about that. Your data is safe — please try again.
+      </Text>
+      <TouchableOpacity
+        onPress={retry}
+        activeOpacity={0.85}
+        style={{
+          backgroundColor: "#2db87a",
+          paddingVertical: 14,
+          paddingHorizontal: 32,
+          borderRadius: 14,
+        }}
+      >
+        <Text style={{ color: "#fff", fontSize: 16, fontWeight: "700" }}>
+          Try again
+        </Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
 export default function RootLayout() {
   return (
     <ThemeProvider>
