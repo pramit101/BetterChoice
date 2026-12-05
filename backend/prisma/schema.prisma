@@ -20,6 +20,7 @@ model User {
   profile      Profile?
   subscription Subscription?
   aiScans      AiScan[]
+  barcodeScans BarcodeScan[]
 }
 
 model Profile {
@@ -157,4 +158,15 @@ model AiScan {
   user      User     @relation(fields: [userId], references: [id])
 
   @@index([userId, tier, createdAt])
+}
+
+/// Usage log for successful barcode lookups by free users (lifetime limit).
+/// Premium lookups are unlimited and not recorded.
+model BarcodeScan {
+  id        String   @id @default(uuid())
+  userId    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
 }

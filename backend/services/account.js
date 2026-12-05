@@ -30,6 +30,7 @@ export async function deleteAccountData(firebaseUid) {
       await tx.meal.deleteMany({ where: { userId: user.id } });
       await tx.exercise.deleteMany({ where: { userId: user.id } });
       await tx.aiScan.deleteMany({ where: { userId: user.id } });
+      await tx.barcodeScan.deleteMany({ where: { userId: user.id } });
       await tx.subscription.deleteMany({ where: { userId: user.id } });
       await tx.healthPlan.deleteMany({ where: { userId: user.id } });
       await tx.profile.deleteMany({ where: { userId: user.id } });
