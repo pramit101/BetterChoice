@@ -1,4 +1,5 @@
 import { openPrivacy, openTerms } from "@/services/legal";
+import { useTheme } from "@/services/ThemeContext";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { MotiView } from "moti";
@@ -18,6 +19,7 @@ import Svg, { Circle, Line, Path } from "react-native-svg";
 import { signUp } from "../../services/authprovider";
 
 export default function SignUpScreen() {
+  const { dark } = useTheme();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -64,7 +66,7 @@ export default function SignUpScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={styles.root}
+      style={[styles.root, dark && styles.rootDark]}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView
@@ -73,8 +75,8 @@ export default function SignUpScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Background blobs */}
-        <View style={styles.blob1} />
-        <View style={styles.blob2} />
+        <View style={[styles.blob1, dark && styles.blob1Dark]} />
+        <View style={[styles.blob2, dark && styles.blob2Dark]} />
 
         {/* Logo */}
         <MotiView
@@ -125,8 +127,12 @@ export default function SignUpScreen() {
               <Circle cx="22" cy="7" r="2.5" fill="#a7f3d0" opacity={0.9} />
             </Svg>
           </LinearGradient>
-          <Text style={styles.logoName}>BetterChoice</Text>
-          <Text style={styles.logoTag}>YOUR DIETING PARTNER</Text>
+          <Text style={[styles.logoName, dark && styles.logoNameDark]}>
+            BetterChoice
+          </Text>
+          <Text style={[styles.logoTag, dark && styles.logoTagDark]}>
+            YOUR DIETING PARTNER
+          </Text>
         </MotiView>
 
         {/* Card */}
@@ -136,10 +142,14 @@ export default function SignUpScreen() {
           transition={
             { type: "timing" as any, duration: 600, delay: 100 } as any
           }
-          style={styles.card as any}
+          style={[styles.card, dark && styles.cardDark] as any}
         >
-          <Text style={styles.heading}>Start fresh</Text>
-          <Text style={styles.subheading}>AI-powered goals, real results.</Text>
+          <Text style={[styles.heading, dark && styles.headingDark]}>
+            Start fresh
+          </Text>
+          <Text style={[styles.subheading, dark && styles.subheadingDark]}>
+            AI-powered goals, real results.
+          </Text>
 
           {/* Feature pills */}
           <View style={styles.pillRow}>
@@ -151,20 +161,24 @@ export default function SignUpScreen() {
                 transition={
                   { type: "spring" as any, delay: 200 + i * 80 } as any
                 }
-                style={styles.pill as any}
+                style={[styles.pill, dark && styles.pillDark] as any}
               >
                 <View style={styles.pillDot} />
-                <Text style={styles.pillText}>{pill}</Text>
+                <Text style={[styles.pillText, dark && styles.pillTextDark]}>
+                  {pill}
+                </Text>
               </MotiView>
             ))}
           </View>
 
           {/* Name */}
-          <Text style={styles.label}>FULL NAME</Text>
+          <Text style={[styles.label, dark && styles.labelDark]}>
+            FULL NAME
+          </Text>
           <TextInput
-            style={styles.input as any}
+            style={[styles.input, dark && styles.inputDark] as any}
             placeholder="Alex Johnson"
-            placeholderTextColor="#7aaa91"
+            placeholderTextColor={dark ? "#4a7a61" : "#7aaa91"}
             value={name}
             onChangeText={setName}
             autoCapitalize="words"
@@ -173,12 +187,12 @@ export default function SignUpScreen() {
           />
 
           {/* Email */}
-          <Text style={styles.label}>EMAIL</Text>
+          <Text style={[styles.label, dark && styles.labelDark]}>EMAIL</Text>
           <TextInput
             ref={emailRef as any}
-            style={styles.input as any}
+            style={[styles.input, dark && styles.inputDark] as any}
             placeholder="you@example.com"
-            placeholderTextColor="#7aaa91"
+            placeholderTextColor={dark ? "#4a7a61" : "#7aaa91"}
             value={email}
             onChangeText={setEmail}
             keyboardType="email-address"
@@ -189,12 +203,12 @@ export default function SignUpScreen() {
           />
 
           {/* Password */}
-          <Text style={styles.label}>PASSWORD</Text>
+          <Text style={[styles.label, dark && styles.labelDark]}>PASSWORD</Text>
           <TextInput
             ref={passwordRef as any}
-            style={styles.input as any}
+            style={[styles.input, dark && styles.inputDark] as any}
             placeholder="Min. 6 characters"
-            placeholderTextColor="#7aaa91"
+            placeholderTextColor={dark ? "#4a7a61" : "#7aaa91"}
             value={password}
             onChangeText={setPassword}
             secureTextEntry
@@ -236,9 +250,15 @@ export default function SignUpScreen() {
 
           {/* Divider */}
           <View style={styles.divider}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>or</Text>
-            <View style={styles.dividerLine} />
+            <View
+              style={[styles.dividerLine, dark && styles.dividerLineDark]}
+            />
+            <Text style={[styles.dividerText, dark && styles.dividerTextDark]}>
+              or
+            </Text>
+            <View
+              style={[styles.dividerLine, dark && styles.dividerLineDark]}
+            />
           </View>
 
           {/* Switch to sign in */}
@@ -247,14 +267,14 @@ export default function SignUpScreen() {
             style={styles.switchBtn}
             activeOpacity={0.7}
           >
-            <Text style={styles.switchText}>
+            <Text style={[styles.switchText, dark && styles.switchTextDark]}>
               Already have an account?{" "}
               <Text style={styles.switchLink}>Sign in</Text>
             </Text>
           </TouchableOpacity>
         </MotiView>
 
-        <Text style={styles.legal}>
+        <Text style={[styles.legal, dark && styles.legalDark]}>
           By continuing you agree to our{" "}
           <Text style={styles.legalLink} onPress={openTerms}>
             Terms
@@ -464,4 +484,28 @@ const styles = StyleSheet.create({
   legalLink: {
     color: "#2db87a",
   },
+  rootDark: { backgroundColor: "#081410" },
+  blob1Dark: { opacity: 0.16 },
+  blob2Dark: { opacity: 0.14 },
+  logoNameDark: { color: "#e0f5ec" },
+  logoTagDark: { color: "#4a7a61" },
+  cardDark: {
+    backgroundColor: "#0f2018",
+    borderColor: "rgba(45,184,122,0.2)",
+    shadowOpacity: 0.25,
+  },
+  headingDark: { color: "#e0f5ec" },
+  subheadingDark: { color: "#8fc1a8" },
+  pillDark: { backgroundColor: "rgba(45,184,122,0.14)" },
+  pillTextDark: { color: "#8fc1a8" },
+  labelDark: { color: "#8fc1a8" },
+  inputDark: {
+    backgroundColor: "#0a1a10",
+    borderColor: "rgba(45,184,122,0.25)",
+    color: "#e0f5ec",
+  },
+  dividerLineDark: { backgroundColor: "rgba(45,184,122,0.2)" },
+  dividerTextDark: { color: "#4a7a61" },
+  switchTextDark: { color: "#8fc1a8" },
+  legalDark: { color: "#4a7a61" },
 });
