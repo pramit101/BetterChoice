@@ -22,6 +22,7 @@ import { MotiView } from "moti";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   Animated,
   Dimensions,
   Image,
@@ -57,6 +58,7 @@ const C = {
   protein: "#5b8dee",
   carbs: "#f6a623",
   fat: "#e05555",
+  danger: "#e05555",
 };
 
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -402,20 +404,35 @@ function MealSectionCard({
   const [deleting, setDeleting] = useState(false);
   const IconComponent = MEAL_ICONS[meal.mealType];
 
-  const handleDelete = async () => {
-    if (!selectedItem) return;
+  const deleteItem = async (item: LoggedItem) => {
     setDeleting(true);
     try {
-      await authFetch(`${IP}/api/meals/item/${selectedItem.MealId}`, {
+      const res = await authFetch(`${IP}/api/meals/item/${item.MealId}`, {
         method: "DELETE",
       });
+      // 404 means it's already gone (e.g. removed on another device).
+      if (!res.ok && res.status !== 404) throw new Error(`HTTP ${res.status}`);
       setSelectedItem(null);
       onRefresh?.();
     } catch (e) {
       console.error(e);
+      Alert.alert("Couldn't remove food", "Please try again.");
     } finally {
       setDeleting(false);
     }
+  };
+
+  const confirmDelete = () => {
+    if (!selectedItem || deleting) return;
+    const item = selectedItem;
+    Alert.alert(
+      "Remove from log?",
+      `${item.name} (${item.calories} kcal) will be removed from ${meal.mealType}.`,
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Remove", style: "destructive", onPress: () => deleteItem(item) },
+      ],
+    );
   };
 
   const mealTotal = meal.items.reduce(
@@ -580,6 +597,18 @@ function MealSectionCard({
                 </View>
               ))}
             </View>
+            <TouchableOpacity
+              style={[styles.deleteBtn, deleting && { opacity: 0.6 }]}
+              onPress={confirmDelete}
+              disabled={deleting}
+              activeOpacity={0.7}
+            >
+              {deleting ? (
+                <ActivityIndicator color={C.danger} size="small" />
+              ) : (
+                <Text style={styles.deleteBtnText}>Remove from log</Text>
+              )}
+            </TouchableOpacity>
             <TouchableOpacity
               style={[styles.detailClose, dark && styles.detailCloseDark]}
               onPress={() => setSelectedItem(null)}
@@ -1078,7 +1107,10 @@ export default function HomeScreen() {
                   key={meal.mealType}
                   meal={meal}
                   index={i}
-                  onRefresh={() => fetchMealsForDate(selectedDate)}
+                  onRefresh={() => {
+                    fetchMealsForDate(selectedDate);
+                    fetchWeekSummary();
+                  }}
                 />
               ))}
             </View>
@@ -1520,7 +1552,8 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: C.border,
+    borderColor: "rgba(45,184,122,0.35)",
+    backgroundColor: "rgba(45,184,122,0.08)",
   },
   detailSave: {
     alignItems: "center",
@@ -1531,15 +1564,19 @@ const styles = StyleSheet.create({
     backgroundColor: C.primary,
   },
   detailCloseDark: {
-    borderColor: "rgba(45,184,122,0.25)",
+    borderColor: "rgba(45,184,122,0.35)",
+    backgroundColor: "rgba(45,184,122,0.12)",
   },
   deleteBtn: {
     alignItems: "center",
     paddingVertical: 14,
     borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: C.border,
+    borderColor: "rgba(224,85,85,0.35)",
+    backgroundColor: "rgba(224,85,85,0.08)",
+    marginBottom: 10,
   },
+  deleteBtnText: { fontSize: 14, fontWeight: "600", color: C.danger },
 
   detailCloseText: { fontSize: 14, fontWeight: "600", color: C.textMid },
   detailSaveText: { fontSize: 14, fontWeight: "600", color: "white" },
