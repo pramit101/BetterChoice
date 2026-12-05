@@ -1,4 +1,5 @@
 import {
+  FREE_BARCODE_LIMIT,
   FREE_SCAN_LIMIT,
   PREMIUM_MONTHLY_SCAN_LIMIT,
   PRIVACY_URL,
@@ -46,6 +47,7 @@ const C = {
 
 const FEATURES = [
   `${PREMIUM_MONTHLY_SCAN_LIMIT} AI photo scans every month`,
+  "Unlimited barcode scans",
   "Instant calories & macros from a photo",
   "Cancel anytime from your Apple ID",
 ];
@@ -121,7 +123,9 @@ export default function PaywallScreen() {
   const subtitle =
     reason === "limit"
       ? `You've used your ${FREE_SCAN_LIMIT === 1 ? "free AI scan" : `${FREE_SCAN_LIMIT} free AI scans`}. Upgrade to keep snapping meals.`
-      : "Log meals in seconds by snapping a photo.";
+      : reason === "barcode_limit"
+        ? `You've used your ${FREE_BARCODE_LIMIT} free barcode scans. Upgrade for unlimited scanning.`
+        : "Log meals in seconds by snapping a photo.";
 
   const text = dark ? C.textDark : C.text;
   const muted = dark ? C.mutedDark : C.muted;

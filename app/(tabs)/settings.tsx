@@ -1,6 +1,6 @@
-import { timing } from "@/services/moti";
-import { authFetch } from "@/services/api";
 import { SwipeToHome } from "@/components/swipe-to-home";
+import { authFetch } from "@/services/api";
+import { timing } from "@/services/moti";
 import { useTheme } from "@/services/ThemeContext";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
@@ -23,8 +23,8 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { IP } from "../../constants/IP";
-import { useAuth } from "../../services/AuthContext";
 import { deleteAccount } from "../../services/account";
+import { useAuth } from "../../services/AuthContext";
 import { logOut } from "../../services/authprovider";
 import { planEvents } from "../../services/planEvents";
 import { manageSubscription } from "../../services/purchases";
@@ -527,7 +527,10 @@ export default function Settings() {
                   onValueChange={(enabled) =>
                     setMode(enabled ? "system" : dark ? "dark" : "light")
                   }
-                  trackColor={{ false: "rgba(45,184,122,0.2)", true: "#2db87a" }}
+                  trackColor={{
+                    false: "rgba(45,184,122,0.2)",
+                    true: "#2db87a",
+                  }}
                   thumbColor="#fff"
                 />
               </View>
@@ -539,7 +542,10 @@ export default function Settings() {
                   value={dark}
                   onValueChange={(val) => setMode(val ? "dark" : "light")}
                   disabled={usingSystemTheme}
-                  trackColor={{ false: "rgba(45,184,122,0.2)", true: "#2db87a" }}
+                  trackColor={{
+                    false: "rgba(45,184,122,0.2)",
+                    true: "#2db87a",
+                  }}
                   thumbColor="#fff"
                 />
               </View>
@@ -563,13 +569,17 @@ export default function Settings() {
               <ProfileRow
                 label="Weight"
                 value={weight ? `${weight} kg` : "—"}
-                onPress={() => setInputModal({ visible: true, field: "weight" })}
+                onPress={() =>
+                  setInputModal({ visible: true, field: "weight" })
+                }
                 dark={dark}
               />
               <ProfileRow
                 label="Height"
                 value={height ? `${height} cm` : "—"}
-                onPress={() => setInputModal({ visible: true, field: "height" })}
+                onPress={() =>
+                  setInputModal({ visible: true, field: "height" })
+                }
                 dark={dark}
               />
               <ProfileRow
@@ -657,7 +667,9 @@ export default function Settings() {
                   <ProfileRow
                     label="AI scans"
                     value={
-                      quota ? `${quota.remaining} of ${quota.limit} free left` : "—"
+                      quota
+                        ? `${quota.remaining} of ${quota.limit} free left`
+                        : "—"
                     }
                     onPress={() => router.push("/paywall")}
                     dark={dark}
@@ -857,10 +869,11 @@ const styles = StyleSheet.create({
   },
   saveBtnText: { color: "#fff", fontSize: 15, fontWeight: "600" },
 
-  deleteRowText: { fontSize: 15, color: "#e05555" },
+  deleteRowText: { fontSize: 15, color: "#e05555", fontWeight: "bold" },
   deleteBody: {
     fontSize: 14,
     lineHeight: 20,
+    fontWeight: "500",
     color: "#3d6b55",
     marginBottom: 14,
   },
@@ -871,8 +884,18 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 14,
   },
-  deleteNoticeText: { fontSize: 13, lineHeight: 18, color: "#c24444" },
-  deleteError: { color: "#e05555", fontSize: 13, marginTop: -4, marginBottom: 10 },
+  deleteNoticeText: {
+    fontSize: 13,
+    lineHeight: 18,
+    color: "#c24444",
+    fontWeight: "500",
+  },
+  deleteError: {
+    color: "#e05555",
+    fontSize: 13,
+    marginTop: -4,
+    marginBottom: 10,
+  },
   deleteBtn: {
     backgroundColor: "#e05555",
     borderRadius: 16,

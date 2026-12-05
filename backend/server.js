@@ -12,8 +12,10 @@ import {
 } from "./services/revenuecat.js";
 import prisma from "./services/db.js"; // Your Prisma client file
 import {
+  consumeBarcodeScan,
   consumeScan,
   getScanQuota,
+  refundBarcodeScan,
   refundScan,
 } from "./services/entitlements.js";
 
@@ -430,6 +432,74 @@ app.post("/api/food/analyse-photo", async (req, res) => {
     console.error("AI food analysis failed:", error);
     await refundScan(scanId);
     return res.status(500).json({ error: "AI analysis failed" });
+  }
+});
+
+// ── Barcode lookup ────────────────────────────────────────────────────────────
+// Looks the product up on Open Food Facts. Free users get FREE_BARCODE_LIMIT
+// successful lookups ever; premium is unlimited. Not-found and failed lookups
+// are refunded.
+app.get("/api/food/barcode/:code", async (req, res) => {
+  const code = String(req.params.code ?? "").trim();
+  if (!/^\d{6,14}$/.test(code)) {
+    return res.status(400).json({ error: "invalid_barcode" });
+  }
+
+  let scan, userId;
+  try {
+    const user = await prisma.user.findUnique({
+      where: { firebaseUid: req.firebaseUid },
+    });
+    if (!user) return res.status(404).json({ error: "User not found" });
+    userId = user.id;
+    scan = await consumeBarcodeScan(userId);
+  } catch (error) {
+    console.error("Error checking barcode quota:", error);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+
+  const { allowed, scanId, quota } = scan;
+  if (!allowed) {
+    return res.status(402).json({ error: "barcode_limit_reached", quota });
+  }
+
+  try {
+    const off = await fetch(
+      `https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,nutriments`,
+      {
+        headers: { "User-Agent": "BetterChoice/1.0" },
+        signal: AbortSignal.timeout(10000),
+      },
+    );
+    const result = off.ok || off.status === 404 ? await off.json() : null;
+    if (!result) throw new Error(`Open Food Facts HTTP ${off.status}`);
+
+    if (result.status !== 1 || !result.product) {
+      await refundBarcodeScan(scanId);
+      return res
+        .status(404)
+        .json({ error: "not_found", quota: await getScanQuota(userId) });
+    }
+
+    const { product_name, nutriments = {} } = result.product;
+    return res.status(200).json({
+      item: {
+        id: code,
+        name: product_name || "Unknown Item",
+        calories: Math.round(nutriments["energy-kcal_100g"] || 0),
+        protein: nutriments.proteins_100g || 0,
+        carbs: nutriments.carbohydrates_100g || 0,
+        fat: nutriments.fat_100g || 0,
+        barcode: code,
+        per: "100g",
+        source: "off",
+      },
+      quota,
+    });
+  } catch (error) {
+    console.error("Barcode lookup failed:", error);
+    await refundBarcodeScan(scanId);
+    return res.status(502).json({ error: "lookup_failed" });
   }
 });
 

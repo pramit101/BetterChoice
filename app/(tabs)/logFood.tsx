@@ -464,6 +464,8 @@ function BarcodeScannerModal({
   const [permission, requestPermission] = useCameraPermissions();
   const [isScanning, setIsScanning] = useState(true);
   const [loading, setLoading] = useState(false);
+  const { setQuota } = useSubscription();
+  const router = useRouter();
   /** Blocks duplicate callbacks before React re-renders after the first scan. */
   const scanLockRef = useRef(false);
 
@@ -512,44 +514,31 @@ function BarcodeScannerModal({
     }
 
     try {
-      const response = await fetch(
-        `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(
-          code,
-        )}.json`,
+      // The backend looks the product up and enforces the free barcode limit.
+      const response = await authFetch(
+        `${IP}/api/food/barcode/${encodeURIComponent(code)}`,
       );
-      const raw = await response.text();
-      let result: { status?: number; product?: Record<string, unknown> };
-      try {
-        result = JSON.parse(raw) as typeof result;
-      } catch {
-        throw new Error("bad_json");
-      }
+      const result: { item?: FoodItem; quota?: ScanQuota } = await response
+        .json()
+        .catch(() => ({}));
+      if (result.quota) setQuota(result.quota);
 
-      if (!response.ok) {
-        throw new Error(`http_${response.status}`);
-      }
-
-      if (result.status === 1 && result.product) {
-        const product = result.product as {
-          product_name?: string;
-          nutriments?: Record<string, number | undefined>;
-        };
-        onFound({
-          id: code,
-          name: product.product_name || "Unknown Item",
-          calories: Math.round(product.nutriments?.["energy-kcal_100g"] || 0),
-          protein: product.nutriments?.proteins_100g || 0,
-          carbs: product.nutriments?.carbohydrates_100g || 0,
-          fat: product.nutriments?.fat_100g || 0,
-          barcode: code,
-          per: "100g",
-          source: "off",
-        });
+      if (response.status === 402) {
         onClose();
-      } else {
+        router.push({
+          pathname: "/paywall" as any,
+          params: { reason: "barcode_limit" },
+        });
+        return;
+      }
+
+      if (response.ok && result.item) {
+        onFound(result.item);
+        onClose();
+      } else if (response.status === 404 || response.status === 400) {
         Alert.alert(
           "Not found",
-          "This barcode is not in the Open Food Facts catalog. Try searching by name.",
+          "This barcode is not in the Open Food Facts catalog. Try searching by name. This scan wasn't counted.",
           [
             {
               text: "Try again",
@@ -560,11 +549,13 @@ function BarcodeScannerModal({
             },
           ],
         );
+      } else {
+        throw new Error(`http_${response.status}`);
       }
     } catch {
       Alert.alert(
         "Connection problem",
-        "Could not load product data from Open Food Facts. Check your internet connection and try again.",
+        "Could not load product data. Check your internet connection and try again. This scan wasn't counted.",
         [
           {
             text: "Try again",
@@ -923,6 +914,23 @@ export default function LogFoodScreen() {
   const searchTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [aiImageUrl, setAiImageUrl] = useState<string | null>(null);
   const [isRecent, setIsRecent] = useState(false);
+  const { quota } = useSubscription();
+  const router = useRouter();
+  const barcodeQuota = quota?.barcode;
+  const barcodeFree = barcodeQuota?.tier === "FREE";
+
+  // Skip the camera if we already know they're out of free barcode scans.
+  // The server enforces the limit either way.
+  const openBarcode = () => {
+    if (barcodeFree && (barcodeQuota?.remaining ?? 1) <= 0) {
+      router.push({
+        pathname: "/paywall" as any,
+        params: { reason: "barcode_limit" },
+      });
+      return;
+    }
+    setShowBarcode(true);
+  };
 
   const fetchRecentMeals = async () => {
     try {
@@ -1103,7 +1111,7 @@ export default function LogFoodScreen() {
 
                 <View style={styles.actionBtns}>
                   <TouchableOpacity
-                    onPress={() => setShowBarcode(true)}
+                    onPress={openBarcode}
                     style={styles.actionBtn}
                   >
                     <LinearGradient
@@ -1111,7 +1119,12 @@ export default function LogFoodScreen() {
                       style={styles.actionBtnGrad}
                     >
                       <Barcode color="#ffffff" size={20} />
-                      <Text style={styles.actionBtnLabel}>Barcode</Text>
+                      <Text style={styles.actionBtnLabel}>
+                        Barcode
+                        {barcodeFree && barcodeQuota?.remaining != null
+                          ? ` · ${barcodeQuota.remaining} left`
+                          : ""}
+                      </Text>
                     </LinearGradient>
                   </TouchableOpacity>
 

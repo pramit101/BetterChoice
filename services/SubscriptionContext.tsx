@@ -21,6 +21,13 @@ export type ScanQuota = {
     currentPeriodEnd: string;
     willRenew: boolean;
   } | null;
+  /** Barcode lookups: limit/remaining are null when unlimited (premium). */
+  barcode: {
+    tier: "FREE" | "PREMIUM";
+    used: number;
+    limit: number | null;
+    remaining: number | null;
+  };
 };
 
 type SubscriptionContextType = {
