@@ -9,8 +9,12 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.pramit101.BetterChoice"
+      "supportsTablet": false,
+      "bundleIdentifier": "com.pramit101.BetterChoice",
+      "buildNumber": "1",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -40,6 +44,22 @@
             "backgroundColor": "#2db87a",
             "image": "./assets/images/splash-logo.png"
           }
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "BetterChoice uses the camera to scan food barcodes and take photos of your meals so it can estimate calories and macros.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "BetterChoice uses the camera to scan food barcodes and take photos of your meals so it can estimate calories and macros.",
+          "photosPermission": false,
+          "microphonePermission": false
         }
       ],
       "@react-native-community/datetimepicker",
