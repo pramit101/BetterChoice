@@ -1,9 +1,9 @@
 import { HapticTab } from "@/components/haptic-tab";
+import { LogFoodTabButton } from "@/components/log-food-tab-button";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { Colors } from "@/constants/theme";
 import { useTheme } from "@/services/ThemeContext";
 import { Redirect, Tabs } from "expo-router";
-import React from "react";
 import { useAuth } from "../../services/AuthContext";
 
 export default function TabLayout() {
@@ -33,23 +33,34 @@ export default function TabLayout() {
         options={{
           title: "Home",
           tabBarIcon: ({ color }) => (
-            <IconSymbol size={28} name="house.fill" color={color} />
+            <IconSymbol size={28} name="house.fill" color={color as string} />
           ),
         }}
       />
       <Tabs.Screen
         name="logFood"
-        // Reachable from Home, but no tab button of its own. Don't use
-        // `href: null` here: this expo-router version redirects hidden tabs
-        // to the first tab, so Log Food would bounce straight back to Home.
-        options={{ tabBarButton: () => null }}
+        options={{
+          title: "Log Food",
+          tabBarButton: ({ onPress, onLongPress, accessibilityState }) => (
+            <LogFoodTabButton
+              onPress={onPress as any}
+              onLongPress={onLongPress as any}
+              accessibilityState={accessibilityState}
+              ringColor={theme.background}
+            />
+          ),
+        }}
       />
       <Tabs.Screen
         name="settings"
         options={{
           title: "Settings",
           tabBarIcon: ({ color }) => (
-            <IconSymbol size={28} name="gearshape.fill" color={color} />
+            <IconSymbol
+              size={28}
+              name="gearshape.fill"
+              color={color as string}
+            />
           ),
         }}
       />
