@@ -1,5 +1,5 @@
-import { LinearGradient } from "expo-linear-gradient";
 import { openPrivacy, openTerms } from "@/services/legal";
+import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { MotiView } from "moti";
 import { useRef, useState } from "react";
@@ -39,7 +39,7 @@ export default function SignUpScreen() {
     setLoading(true);
     try {
       await signUp(email, password, name);
-      router.replace("../onboarding/step1");
+      router.replace("/auth/VerifyEmail");
     } catch (e: any) {
       setError(friendlyError(e.code));
     } finally {
@@ -80,8 +80,8 @@ export default function SignUpScreen() {
         <MotiView
           from={{ opacity: 0, translateY: -20 }}
           animate={{ opacity: 1, translateY: 0 }}
-          transition={{ type: "timing", duration: 600 }}
-          style={styles.logoWrap}
+          transition={{ type: "timing" as any, duration: 600 } as any}
+          style={styles.logoWrap as any}
         >
           <LinearGradient
             colors={["#2db87a", "#0d3d2b"]}
@@ -126,15 +126,17 @@ export default function SignUpScreen() {
             </Svg>
           </LinearGradient>
           <Text style={styles.logoName}>BetterChoice</Text>
-          <Text style={styles.logoTag}>AI NUTRITION & MACROS</Text>
+          <Text style={styles.logoTag}>YOUR DIETING PARTNER</Text>
         </MotiView>
 
         {/* Card */}
         <MotiView
           from={{ opacity: 0, translateY: 30 }}
           animate={{ opacity: 1, translateY: 0 }}
-          transition={{ type: "timing", duration: 600, delay: 100 }}
-          style={styles.card}
+          transition={
+            { type: "timing" as any, duration: 600, delay: 100 } as any
+          }
+          style={styles.card as any}
         >
           <Text style={styles.heading}>Start fresh</Text>
           <Text style={styles.subheading}>AI-powered goals, real results.</Text>
@@ -146,8 +148,10 @@ export default function SignUpScreen() {
                 key={pill}
                 from={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ type: "spring", delay: 200 + i * 80 }}
-                style={styles.pill}
+                transition={
+                  { type: "spring" as any, delay: 200 + i * 80 } as any
+                }
+                style={styles.pill as any}
               >
                 <View style={styles.pillDot} />
                 <Text style={styles.pillText}>{pill}</Text>
@@ -158,21 +162,21 @@ export default function SignUpScreen() {
           {/* Name */}
           <Text style={styles.label}>FULL NAME</Text>
           <TextInput
-            style={styles.input}
+            style={styles.input as any}
             placeholder="Alex Johnson"
             placeholderTextColor="#7aaa91"
             value={name}
             onChangeText={setName}
             autoCapitalize="words"
             returnKeyType="next"
-            onSubmitEditing={() => emailRef.current?.focus()}
+            onSubmitEditing={() => (emailRef.current as any)?.focus()}
           />
 
           {/* Email */}
           <Text style={styles.label}>EMAIL</Text>
           <TextInput
-            ref={emailRef}
-            style={styles.input}
+            ref={emailRef as any}
+            style={styles.input as any}
             placeholder="you@example.com"
             placeholderTextColor="#7aaa91"
             value={email}
@@ -181,14 +185,14 @@ export default function SignUpScreen() {
             autoCapitalize="none"
             autoCorrect={false}
             returnKeyType="next"
-            onSubmitEditing={() => passwordRef.current?.focus()}
+            onSubmitEditing={() => (passwordRef.current as any)?.focus()}
           />
 
           {/* Password */}
           <Text style={styles.label}>PASSWORD</Text>
           <TextInput
-            ref={passwordRef}
-            style={styles.input}
+            ref={passwordRef as any}
+            style={styles.input as any}
             placeholder="Min. 6 characters"
             placeholderTextColor="#7aaa91"
             value={password}
@@ -203,7 +207,7 @@ export default function SignUpScreen() {
             <MotiView
               from={{ opacity: 0, translateY: -6 }}
               animate={{ opacity: 1, translateY: 0 }}
-              transition={{ type: "timing", duration: 250 }}
+              transition={{ type: "timing", duration: 250 } as any}
             >
               <Text style={styles.error}>{error}</Text>
             </MotiView>
@@ -254,7 +258,8 @@ export default function SignUpScreen() {
           By continuing you agree to our{" "}
           <Text style={styles.legalLink} onPress={openTerms}>
             Terms
-          </Text> &{" "}
+          </Text>{" "}
+          &{" "}
           <Text style={styles.legalLink} onPress={openPrivacy}>
             Privacy
           </Text>

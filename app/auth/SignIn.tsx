@@ -6,6 +6,7 @@ import { MotiView } from "moti";
 import { useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   Dimensions,
   KeyboardAvoidingView,
   Platform,
@@ -17,7 +18,7 @@ import {
   View,
 } from "react-native";
 import Svg, { Circle, Line, Path } from "react-native-svg";
-import { signIn } from "../../services/authprovider";
+import { resetPassword, signIn } from "../../services/authprovider";
 
 const { width } = Dimensions.get("window");
 
@@ -27,6 +28,7 @@ export default function SignInScreen() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [resetting, setResetting] = useState(false);
   const passwordRef = useRef<TextInput>(null);
 
   const handleSignIn = async () => {
@@ -37,13 +39,56 @@ export default function SignInScreen() {
     setError("");
     setLoading(true);
     try {
-      await signIn(email, password);
-      router.replace("../(tabs)");
+      const user = await signIn(email, password);
+      router.replace(user.emailVerified ? "../(tabs)" : "/auth/VerifyEmail");
     } catch (e: any) {
       setError(friendlyError(e.code));
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleForgotPassword = () => {
+    const trimmed = email.trim();
+    if (!trimmed) {
+      setError("Enter your email above, then tap “Forgot password?”.");
+      return;
+    }
+    setError("");
+    Alert.alert("Reset password", `Send a password reset link to ${trimmed}?`, [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Send link",
+        onPress: async () => {
+          setResetting(true);
+          try {
+            await resetPassword(trimmed);
+            Alert.alert(
+              "Check your email",
+              `If an account exists for ${trimmed}, we've sent a link to reset your password. Check your spam folder too.`,
+            );
+          } catch (e: any) {
+            if (e?.code === "auth/user-not-found") {
+              // Don't reveal whether an account exists.
+              Alert.alert(
+                "Check your email",
+                `If an account exists for ${trimmed}, we've sent a link to reset your password.`,
+              );
+            } else {
+              setError(
+                e?.code === "auth/invalid-email"
+                  ? "That email address doesn't look right."
+                  : e?.code === "auth/too-many-requests"
+                    ? "Too many attempts. Try again later."
+                    : "Couldn't send the reset email. Check your connection and try again.",
+              );
+            }
+          } finally {
+            setResetting(false);
+          }
+        },
+      },
+    ]);
   };
 
   const friendlyError = (code: string) => {
@@ -173,6 +218,18 @@ export default function SignInScreen() {
             returnKeyType="done"
             onSubmitEditing={handleSignIn}
           />
+
+          {/* Forgot password */}
+          <TouchableOpacity
+            onPress={handleForgotPassword}
+            disabled={resetting}
+            style={styles.forgotBtn}
+            hitSlop={8}
+          >
+            <Text style={[styles.forgotText, resetting && { opacity: 0.5 }]}>
+              {resetting ? "Sending…" : "Forgot password?"}
+            </Text>
+          </TouchableOpacity>
 
           {/* Error */}
           {error ? (
@@ -385,6 +442,16 @@ const styles = StyleSheet.create({
     backgroundColor: "#0a1a10",
     borderColor: "rgba(45,184,122,0.25)",
     color: "#e0f5ec",
+  },
+  forgotBtn: {
+    alignSelf: "flex-end",
+    marginTop: -6,
+    marginBottom: 14,
+  },
+  forgotText: {
+    color: "#2db87a",
+    fontSize: 13,
+    fontWeight: "600",
   },
   error: {
     color: "#e05555",

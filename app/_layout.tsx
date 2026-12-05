@@ -37,6 +37,7 @@ function RootLayoutNav() {
     refreshProfile,
     serverError,
     clearServerError,
+    emailVerified,
   } = useAuth();
   const segments = useSegments();
   const { dark } = useTheme();
@@ -74,11 +75,16 @@ function RootLayoutNav() {
     const inAuthGroup = segments[0] === "auth";
     const inOnboardingGroup = segments[0] === "onboarding";
 
+    const onVerifyScreen = inAuthGroup && segments[1] === "VerifyEmail";
+
     if (!user) {
       // 1. If not logged in, force to auth
-      if (!inAuthGroup) {
+      if (!inAuthGroup || onVerifyScreen) {
         router.replace("/auth/SignUp");
       }
+    } else if (!emailVerified) {
+      // 2. Signed in but email not verified yet
+      if (!onVerifyScreen) router.replace("/auth/VerifyEmail");
     } else if (user && !profile?.isOnboarded && !inOnboardingGroup) {
       // 2. If logged in but not onboarded, force to onboarding
       router.replace("/onboarding/step1");
@@ -90,7 +96,7 @@ function RootLayoutNav() {
       // 3. If logged in and onboarded, force to main app
       router.replace("/(tabs)");
     }
-  }, [user, isLoading, segments, profile]);
+  }, [user, isLoading, segments, profile, emailVerified]);
   if (isLoading) return null;
   if (serverError) {
     return (
