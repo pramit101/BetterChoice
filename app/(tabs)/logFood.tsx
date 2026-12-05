@@ -424,9 +424,26 @@ function FoodDetailSheet({
           <TouchableOpacity
             onPress={async () => {
               if (adding) return;
+              const qty = Number(amount);
+              if (!Number.isFinite(qty) || qty <= 0) {
+                Alert.alert(
+                  "Enter an amount",
+                  `Please enter how many ${isServingBased ? "servings" : "grams"} you had.`,
+                );
+                return;
+              }
               setAdding(true);
-              await onAdd(item, Number(amount), isRecent, mealType);
-              setAdding(false);
+              try {
+                await onAdd(item, qty, isRecent, mealType);
+              } catch (e) {
+                console.error(e);
+                Alert.alert(
+                  "Couldn't add food",
+                  "Check your connection and try again.",
+                );
+              } finally {
+                setAdding(false);
+              }
             }}
             activeOpacity={0.85}
             disabled={adding}
@@ -937,7 +954,7 @@ export default function LogFoodScreen() {
       const res = await authFetch(`${IP}/api/meals/recent/${user?.uid}`);
       if (!res.ok) return;
       const data = await res.json();
-      setMeals(data);
+      if (Array.isArray(data)) setMeals(data);
     } catch (e) {
       console.error(e);
     }
@@ -972,8 +989,8 @@ export default function LogFoodScreen() {
         const res = await authFetch(
           `${IP}/api/food/search?q=${encodeURIComponent(text)}`,
         );
-        const data = await res.json();
-        setResults(data);
+        const data = res.ok ? await res.json() : [];
+        setResults(Array.isArray(data) ? data : []);
       } catch (e) {
         console.error(e);
       } finally {
@@ -989,9 +1006,10 @@ export default function LogFoodScreen() {
     mealType: string,
   ) => {
     const isServingBased = item.per !== "100g";
+    let res: Response;
 
     if (isRecent) {
-      await authFetch(`${IP}/api/meals/recent/log`, {
+      res = await authFetch(`${IP}/api/meals/recent/log`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -1004,7 +1022,7 @@ export default function LogFoodScreen() {
         }),
       });
     } else {
-      await authFetch(`${IP}/api/meals/log`, {
+      res = await authFetch(`${IP}/api/meals/log`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
@@ -1040,6 +1058,9 @@ export default function LogFoodScreen() {
         ),
       });
     }
+    // The sheet shows an error and stays open so the user can retry.
+    if (!res.ok) throw new Error(`Logging food failed: HTTP ${res.status}`);
+
     setAiImageUrl(null);
     setShowDetail(false);
     setSelectedItem(null);
