@@ -67,15 +67,18 @@ model FoodItem {
 }
 
 model Exercise {
-  id             String   @id @default(uuid())
-  userId         String
-  name           String?
-  caloriesBurned Int
-  date           DateTime @default(now())
-  createdAt      DateTime @default(now())
-  user           User     @relation(fields: [userId], references: [id])
+  id              String   @id @default(uuid())
+  userId          String
+  /// Activity name (e.g. "Running"). Null for the legacy single daily total.
+  name            String?
+  caloriesBurned  Int
+  durationMinutes Int?
+  /// Calendar day of the workout (midnight, server time), like Meal.date.
+  date            DateTime @default(now())
+  createdAt       DateTime @default(now())
+  user            User     @relation(fields: [userId], references: [id])
 
-  @@unique([userId, date])
+  @@index([userId, date])
 }
 
 model Meal {
