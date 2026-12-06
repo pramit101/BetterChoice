@@ -62,7 +62,7 @@ LOOKS GREAT DAY OR NIGHT
 A calm, modern design with full dark mode support.
 
 BETTERCHOICE PREMIUM
-Free includes your personal plan, food logging, 1 AI photo scan and 10 barcode scans. Upgrade to Premium for:
+Free includes your personal plan, food logging, 5 AI photo scans and 10 barcode scans. Upgrade to Premium for:
 • 150 AI photo scans every month
 • Unlimited barcode scans
 • Instant calories & macros from a photo
