@@ -7,18 +7,14 @@ import { planEvents } from "@/services/planEvents";
 import { useTheme } from "@/services/ThemeContext";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect } from "expo-router";
+import ExerciseSheet from "@/components/exercise-sheet";
 import {
-  BadgeInfo,
   CookingPot,
   Crown,
-  Dumbbell,
   EggFried,
-  Gauge,
-  HeartPulse,
   LucideIcon,
   Popcorn,
   Sandwich,
-  ScrollText,
 } from "lucide-react-native";
 import { MotiView } from "moti";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -635,14 +631,13 @@ function MealSectionCard({
 // ─── Main ─────────────────────────────────────────────────────────────────────
 export default function HomeScreen() {
   const { dark } = useTheme();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const { isPremium } = useSubscription();
   const [plan, setPlan] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const hasFetchedPlan = useRef(false);
   const selectedDateRef = useRef(localDateStr());
   const [showExercise, setShowExercise] = useState(false);
-  const [burned, setBurned] = useState("0");
   const [SavedBurned, setSavedBurned] = useState("0");
   const [logged, setLogged] = useState({
     calories: 0,
@@ -659,28 +654,22 @@ export default function HomeScreen() {
 
   const todayStr = localDateStr();
 
-  const fetchTodaysExercise = useCallback(async () => {
-    if (!user?.uid) return;
-    try {
-      const res = await authFetch(`${IP}/exercise/${user.uid}`);
-      const data = await res.json();
-      if (!res.ok) return;
-      const total =
-        typeof data.totalBurned === "number"
-          ? data.totalBurned
-          : Array.isArray(data)
-            ? data.reduce(
-                (s: number, row: { caloriesBurned?: number }) =>
-                  s + (row.caloriesBurned ?? 0),
-                0,
-              )
-            : 0;
-      setSavedBurned(String(total));
-      setBurned(String(total));
-    } catch (e) {
-      console.error(e);
-    }
-  }, [user]);
+  const fetchExerciseForDate = useCallback(
+    async (date: string) => {
+      if (!user?.uid) return;
+      try {
+        const res = await authFetch(`${IP}/api/exercise/${user.uid}/${date}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        // Ignore a late response for a day the user has already moved away from.
+        if (date !== selectedDateRef.current) return;
+        setSavedBurned(String(data?.totalBurned ?? 0));
+      } catch (e) {
+        console.error(e);
+      }
+    },
+    [user],
+  );
 
   const fetchMealsForDate = useCallback(
     async (date: string) => {
@@ -748,6 +737,7 @@ export default function HomeScreen() {
         fetchPlan();
         fetchWeekSummary();
         fetchMealsForDate(selectedDateRef.current);
+        fetchExerciseForDate(selectedDateRef.current);
       }
     }, [user]),
   );
@@ -759,7 +749,11 @@ export default function HomeScreen() {
 
   // Refresh meals whenever the selected date changes
   useEffect(() => {
-    if (user?.uid) fetchMealsForDate(selectedDate);
+    if (user?.uid) {
+      fetchMealsForDate(selectedDate);
+      setSavedBurned("0");
+      fetchExerciseForDate(selectedDate);
+    }
   }, [selectedDate]);
 
   function logExercise() {
@@ -811,31 +805,6 @@ export default function HomeScreen() {
         </View>
       </SafeAreaView>
     );
-  }
-
-  async function handleSaveBurned() {
-    const n = parseInt(burned, 10);
-    if (!user?.uid || Number.isNaN(n) || n < 0) {
-      return;
-    }
-    try {
-      const res = await authFetch(`${IP}/saveExercise`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ firebaseUid: user.uid, burned: n }),
-      });
-      if (!res.ok) {
-        console.error("error saving exercise", await res.text());
-        return;
-      }
-      const saved = await res.json();
-      const kcal = saved?.caloriesBurned ?? n;
-      setSavedBurned(String(kcal));
-      setBurned(String(kcal));
-      setShowExercise(false);
-    } catch (e) {
-      console.error(e);
-    }
   }
 
   return (
@@ -960,107 +929,39 @@ export default function HomeScreen() {
                       <Text style={styles.statLbl}>Burned</Text>
                     </View>
 
-                    {isViewingToday && (
-                      <MotiView
-                        from={{ opacity: 0, translateY: 16 }}
-                        animate={{ opacity: 1, translateY: 0 }}
-                        transition={spring(180)}
-                        style={{ marginBottom: 10 }}
-                      >
-                        <TouchableOpacity
-                          onPress={logExercise}
-                          activeOpacity={0.85}
-                          style={styles.ExBtnWrap}
-                        >
-                          <LinearGradient
-                            colors={["#31a340", "#1b7a28"]}
-                            start={{ x: 0, y: 0 }}
-                            end={{ x: 1, y: 1 }}
-                            style={styles.ExBtn}
-                          >
-                            <Text style={styles.ExBtnPlus}>+</Text>
-                            <Text style={styles.ExBtnText}>Log Exercise</Text>
-                          </LinearGradient>
-                        </TouchableOpacity>
-                      </MotiView>
-                    )}
-                  </View>
-                  <Modal
-                    visible={showExercise}
-                    transparent
-                    animationType="slide"
-                    onRequestClose={() => setShowExercise(false)}
-                  >
-                    <TouchableOpacity
-                      style={styles.detailOverlay}
-                      onPress={() => setShowExercise(false)}
+                    <MotiView
+                      from={{ opacity: 0, translateY: 16 }}
+                      animate={{ opacity: 1, translateY: 0 }}
+                      transition={spring(180)}
+                      style={{ marginBottom: 10 }}
                     >
-                      <View
-                        style={[
-                          styles.detailSheetExercise,
-                          dark && styles.detailSheetDark,
-                        ]}
+                      <TouchableOpacity
+                        onPress={logExercise}
+                        activeOpacity={0.85}
+                        style={styles.ExBtnWrap}
                       >
-                        <TouchableOpacity className="bg-green-700 rounded-lg p-5  mb-5  gap-2 justify-around flex-row self-start">
-                          <Text className="text-xl color-white font-bold">
-                            Log Your Exercise
-                          </Text>
-                          <ScrollText color={"white"} size={25}></ScrollText>
-                        </TouchableOpacity>
-                        <Text className={dark ? "text-white" : "text-lg mb-2"}>
-                          Update the number of calories you burned up to now
-                        </Text>
-                        <TextInput
-                          style={styles.input}
-                          placeholder="e.g. 200"
-                          value={burned}
-                          onChangeText={setBurned}
-                          keyboardType="number-pad"
-                          placeholderTextColor="#A0AEC0"
-                        />
-                        <TouchableOpacity
-                          onPress={() => {
-                            if (burned === "") {
-                              alert("Enter some number!");
-                            } else {
-                              handleSaveBurned();
-                            }
-                          }}
-                          style={styles.detailSave}
+                        <LinearGradient
+                          colors={["#31a340", "#1b7a28"]}
+                          start={{ x: 0, y: 0 }}
+                          end={{ x: 1, y: 1 }}
+                          style={styles.ExBtn}
                         >
-                          <Text style={styles.detailSaveText}>Save</Text>
-                        </TouchableOpacity>
-                        <View className="flex-row justify-around mt-8 mb-8">
-                          <HeartPulse
-                            size={50}
-                            color={dark ? "white" : "gray"}
-                          ></HeartPulse>
-                          <Dumbbell
-                            size={50}
-                            color={dark ? "white" : "gray"}
-                          ></Dumbbell>
-                          <Gauge
-                            size={50}
-                            color={dark ? "white" : "gray"}
-                          ></Gauge>
-                        </View>
-                        <View className="bg-green-700 rounded-lg flex-col">
-                          <View className="w-full items-end p-2">
-                            <BadgeInfo size={30} color={"white"} />
-                          </View>
-                          <Text className="text-lg text-white ml-4 mr-4 mb-4 font-bold">
-                            Daily Steps: On average, you burn 35 calories per
-                            1,000 steps.
-                          </Text>
-                          <Text className="text-lg m- text-white m-4 font-bold">
-                            Gym: Strength training burns approximately 7–10
-                            calories per minute depending on intensity. Example:
-                            A 45-minute session ≈ 315–450 calories.
-                          </Text>
-                        </View>
-                      </View>
-                    </TouchableOpacity>
-                  </Modal>
+                          <Text style={styles.ExBtnPlus}>+</Text>
+                          <Text style={styles.ExBtnText}>Log Exercise</Text>
+                        </LinearGradient>
+                      </TouchableOpacity>
+                    </MotiView>
+                  </View>
+                  <ExerciseSheet
+                    visible={showExercise}
+                    onClose={() => setShowExercise(false)}
+                    firebaseUid={user?.uid}
+                    date={selectedDate}
+                    dateLabel={isViewingToday ? "Today" : sectionTitle()}
+                    weightKg={profile?.weight}
+                    dark={dark}
+                    onChanged={(total) => setSavedBurned(String(total))}
+                  />
                 </View>
               </View>
             </View>

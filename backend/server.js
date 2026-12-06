@@ -913,6 +913,8 @@ app.delete("/api/meals/item/:mealItemId", async (req, res) => {
   }
 });
 
+// Legacy (builds 1–2): sets a single "calories burned today" total. Kept so
+// older app versions keep working; newer builds log individual workouts below.
 app.post("/saveExercise", async (req, res) => {
   const { firebaseUid, burned } = req.body;
   const caloriesBurned = Number.parseInt(String(burned ?? ""), 10);
@@ -926,30 +928,99 @@ app.post("/saveExercise", async (req, res) => {
   const dayStart = startOfLocalDay();
 
   try {
-    const exercise = await prisma.$transaction(async (tx) => {
-      const user = await tx.user.findUnique({ where: { firebaseUid } });
-      if (!user) throw new Error("User not found");
+    const user = await prisma.user.findUnique({ where: { firebaseUid } });
+    if (!user) return res.status(404).json({ error: "User not found" });
 
-      return tx.exercise.upsert({
-        where: {
-          userId_date: {
-            userId: user.id,
-            date: dayStart,
-          },
-        },
-        update: { caloriesBurned },
-        create: {
-          userId: user.id,
-          caloriesBurned,
-          date: dayStart,
-        },
-      });
+    // The legacy total is the day's entry without an activity name.
+    const existing = await prisma.exercise.findFirst({
+      where: { userId: user.id, date: dayStart, name: null },
     });
+    const exercise = existing
+      ? await prisma.exercise.update({ where: { id: existing.id }, data: { caloriesBurned } })
+      : await prisma.exercise.create({
+          data: { userId: user.id, caloriesBurned, date: dayStart },
+        });
 
     res.status(200).json(exercise);
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Failed to save exercise" });
+  }
+});
+
+/** "YYYY-MM-DD" → midnight that day (server time), matching Meal dates. */
+function parseDay(dateStr) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr ?? ""));
+  if (!m) return null;
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 0, 0, 0, 0);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+// Workouts for one day, newest first, with the day's total.
+app.get("/api/exercise/:firebaseUid/:date", async (req, res) => {
+  const { firebaseUid, date } = req.params;
+  const dayStart = parseDay(date);
+  if (!dayStart) return res.status(400).json({ error: "date must be YYYY-MM-DD" });
+
+  try {
+    const user = await prisma.user.findUnique({ where: { firebaseUid } });
+    if (!user) return res.status(404).json({ error: "User not found" });
+
+    const exercises = await prisma.exercise.findMany({
+      where: { userId: user.id, date: { gte: dayStart, lt: endOfLocalDay(dayStart) } },
+      orderBy: { createdAt: "desc" },
+    });
+    const totalBurned = exercises.reduce((sum, e) => sum + e.caloriesBurned, 0);
+    const totalMinutes = exercises.reduce((sum, e) => sum + (e.durationMinutes ?? 0), 0);
+
+    res.json({ exercises, totalBurned, totalMinutes });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Failed to fetch exercise" });
+  }
+});
+
+// Log one workout.
+app.post("/api/exercise", async (req, res) => {
+  const { firebaseUid } = req;
+  const name = String(req.body?.name ?? "").trim().slice(0, 40);
+  const durationMinutes = Number.parseInt(String(req.body?.durationMinutes ?? ""), 10);
+  const caloriesBurned = Number.parseInt(String(req.body?.caloriesBurned ?? ""), 10);
+  const dayStart = parseDay(req.body?.date) ?? startOfLocalDay();
+
+  if (!name) return res.status(400).json({ error: "name is required" });
+  if (Number.isNaN(durationMinutes) || durationMinutes < 1 || durationMinutes > 600) {
+    return res.status(400).json({ error: "durationMinutes must be 1–600" });
+  }
+  if (Number.isNaN(caloriesBurned) || caloriesBurned < 0 || caloriesBurned > 5000) {
+    return res.status(400).json({ error: "caloriesBurned must be 0–5000" });
+  }
+
+  try {
+    const user = await prisma.user.findUnique({ where: { firebaseUid } });
+    if (!user) return res.status(404).json({ error: "User not found" });
+
+    const exercise = await prisma.exercise.create({
+      data: { userId: user.id, name, durationMinutes, caloriesBurned, date: dayStart },
+    });
+    res.status(201).json(exercise);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Failed to save exercise" });
+  }
+});
+
+// Delete one of the signed-in user's workouts.
+app.delete("/api/exercise/:exerciseId", async (req, res) => {
+  try {
+    const { count } = await prisma.exercise.deleteMany({
+      where: { id: req.params.exerciseId, user: { firebaseUid: req.firebaseUid } },
+    });
+    if (count === 0) return res.status(404).json({ error: "Exercise not found" });
+    res.json({ success: true });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Failed to delete exercise" });
   }
 });
 
