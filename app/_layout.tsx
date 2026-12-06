@@ -11,22 +11,9 @@ import {
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
-import { LogBox, Text, TouchableOpacity, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import "react-native-reanimated";
 import "../global.css";
-
-// Hide dev-only warnings that come from libraries or are performance advice,
-// so the LogBox banner doesn't cover the tab bar. Real errors still show, and
-// these messages still print in the Metro terminal.
-LogBox.ignoreLogs([
-  "ImageBackground is deprecated",
-  "SafeAreaView has been deprecated",
-  "[Reanimated] Dependencies should only be used on the web",
-  "(ADVICE)",
-  // Shown when a different account signs in; configure() already uses the new
-  // user ID, so purchases go to the right account.
-  "The App User ID passed to configure differs",
-]);
 
 export const unstable_settings = {
   anchor: "(tabs)",
