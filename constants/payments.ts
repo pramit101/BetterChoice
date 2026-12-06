@@ -16,6 +16,9 @@ export const TERMS_URL =
 export const PRIVACY_URL =
   process.env.EXPO_PUBLIC_PRIVACY_URL ||
   "https://pramit101.github.io/betterchoice-legal/bc_pp.pdf";
+export const SUPPORT_URL =
+  process.env.EXPO_PUBLIC_SUPPORT_URL ||
+  "https://pramit101.github.io/betterchoice-legal/support/";
 
 // Shown on the paywall; keep in sync with backend/services/entitlements.js.
 export const FREE_SCAN_LIMIT = 5;

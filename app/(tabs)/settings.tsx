@@ -1,6 +1,6 @@
 import { SwipeToHome } from "@/components/swipe-to-home";
 import { authFetch } from "@/services/api";
-import { openPrivacy, openTerms } from "@/services/legal";
+import { openPrivacy, openSupport, openTerms } from "@/services/legal";
 import { timing } from "@/services/moti";
 import { useTheme } from "@/services/ThemeContext";
 import { LinearGradient } from "expo-linear-gradient";
@@ -711,8 +711,14 @@ export default function Settings() {
             animate={{ opacity: 1, translateY: 0 }}
             transition={timing(500, 220)}
           >
-            <SectionHeader label="LEGAL" dark={dark} />
+            <SectionHeader label="HELP & LEGAL" dark={dark} />
             <View style={[styles.card, dark && styles.cardDark]}>
+              <ProfileRow
+                label="Help & Support"
+                value="Open"
+                onPress={openSupport}
+                dark={dark}
+              />
               <ProfileRow
                 label="Privacy Policy"
                 value="View"
