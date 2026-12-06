@@ -649,6 +649,23 @@ export default function Settings() {
                     onPress={manageSubscription}
                     dark={dark}
                   />
+                  {quota?.subscription?.pendingBillingPeriod && (
+                    <ProfileRow
+                      label="Switching to"
+                      value={`${
+                        quota.subscription.pendingBillingPeriod === "YEARLY"
+                          ? "Yearly"
+                          : "Monthly"
+                      } on ${new Date(
+                        quota.subscription.currentPeriodEnd,
+                      ).toLocaleDateString(undefined, {
+                        day: "numeric",
+                        month: "short",
+                      })}`}
+                      onPress={manageSubscription}
+                      dark={dark}
+                    />
+                  )}
                   <ProfileRow
                     label="AI scans"
                     value={quota ? `${quota.remaining} left this month` : "—"}

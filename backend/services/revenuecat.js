@@ -68,10 +68,38 @@ function deriveState(event) {
     }
 
     default:
-      // TEST, PRODUCT_CHANGE (a RENEWAL follows when it takes effect),
-      // SUBSCRIPTION_PAUSED, NON_RENEWING_PURCHASE, etc.
+      // TEST, SUBSCRIPTION_PAUSED, NON_RENEWING_PURCHASE, etc. (PRODUCT_CHANGE
+      // is handled separately in handleProductChange.)
       return null;
   }
+}
+
+async function findUser(event) {
+  const firebaseUid = findFirebaseUid(event);
+  if (!firebaseUid) return null;
+  return prisma.user.findUnique({ where: { firebaseUid } });
+}
+
+// The user picked a different plan. Apple applies a same-level monthly <->
+// yearly switch at the next renewal (a RENEWAL with the new product follows
+// then), so record it as pending to show in the app until it takes effect.
+// expiration_at_ms on this event is still the old product's.
+async function handleProductChange(event) {
+  const user = await findUser(event);
+  if (!user) return "ignored: PRODUCT_CHANGE for unknown user";
+
+  const existing = await prisma.subscription.findUnique({ where: { userId: user.id } });
+  if (!existing) return "ignored: PRODUCT_CHANGE without a subscription";
+
+  const newPeriod = PRODUCT_PERIODS[event.new_product_id] ?? null;
+  // Switching back to the current plan cancels a pending switch.
+  const pending = newPeriod && newPeriod !== existing.billingPeriod ? newPeriod : null;
+
+  await prisma.subscription.update({
+    where: { userId: user.id },
+    data: { pendingBillingPeriod: pending },
+  });
+  return `applied: PRODUCT_CHANGE → pending ${pending ?? "none"}`;
 }
 
 /**
@@ -82,6 +110,7 @@ export async function handleRevenueCatEvent(event) {
   if (!event?.type) return "ignored: no event";
 
   if (event.type === "TRANSFER") return handleTransfer(event);
+  if (event.type === "PRODUCT_CHANGE") return handleProductChange(event);
 
   const state = deriveState(event);
   if (!state) return `ignored: ${event.type}`;
@@ -115,6 +144,11 @@ export async function handleRevenueCatEvent(event) {
     currentPeriodStart: new Date(event.purchased_at_ms ?? Date.now()),
     currentPeriodEnd: periodEnd,
     willRenew: state.willRenew,
+    // Keep a pending switch until the new plan arrives (or the sub stops renewing).
+    pendingBillingPeriod:
+      state.status === "ACTIVE" && existing?.pendingBillingPeriod !== billingPeriod
+        ? (existing?.pendingBillingPeriod ?? null)
+        : null,
   };
 
   await prisma.subscription.upsert({

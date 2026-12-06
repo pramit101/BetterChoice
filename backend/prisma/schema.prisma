@@ -143,6 +143,9 @@ model Subscription {
   currentPeriodStart DateTime
   currentPeriodEnd   DateTime
   willRenew          Boolean            @default(true)
+  /// Plan the user switched to that starts at the next renewal (Apple applies
+  /// same-level monthly <-> yearly switches then). Null when no switch is pending.
+  pendingBillingPeriod BillingPeriod?
   createdAt          DateTime           @default(now())
   updatedAt          DateTime           @updatedAt
   user               User               @relation(fields: [userId], references: [id])

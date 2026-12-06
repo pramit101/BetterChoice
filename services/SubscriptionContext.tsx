@@ -20,6 +20,8 @@ export type ScanQuota = {
     billingPeriod: "MONTHLY" | "YEARLY";
     currentPeriodEnd: string;
     willRenew: boolean;
+    /** Plan that starts at the next renewal (Apple applies plan switches then). */
+    pendingBillingPeriod?: "MONTHLY" | "YEARLY" | null;
   } | null;
   /** Barcode lookups: limit/remaining are null when unlimited (premium). */
   barcode: {

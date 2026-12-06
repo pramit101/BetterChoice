@@ -122,7 +122,7 @@ export default function PaywallScreen() {
 
   const subtitle =
     reason === "limit"
-      ? `You've used your ${FREE_SCAN_LIMIT === 1 ? "free AI scan" : `${FREE_SCAN_LIMIT} free AI scans`}. Upgrade to keep snapping meals.`
+      ? `You've used your ${FREE_SCAN_LIMIT} free AI scans. Upgrade to keep snapping meals.`
       : reason === "barcode_limit"
         ? `You've used your ${FREE_BARCODE_LIMIT} free barcode scans. Upgrade for unlimited scanning.`
         : "Log meals in seconds by snapping a photo.";

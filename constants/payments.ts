@@ -18,6 +18,6 @@ export const PRIVACY_URL =
   "https://pramit101.github.io/betterchoice-legal/bc_pp.pdf";
 
 // Shown on the paywall; keep in sync with backend/services/entitlements.js.
-export const FREE_SCAN_LIMIT = 1;
+export const FREE_SCAN_LIMIT = 5;
 export const FREE_BARCODE_LIMIT = 10;
 export const PREMIUM_MONTHLY_SCAN_LIMIT = 150;
