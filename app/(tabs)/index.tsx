@@ -1181,6 +1181,7 @@ const styles = StyleSheet.create({
     borderRadius: 13,
     alignItems: "center",
     justifyContent: "center",
+    backgroundColor: C.primary,
     shadowColor: C.primary,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
@@ -1249,6 +1250,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     overflow: "hidden",
     marginBottom: 14,
+    backgroundColor: C.primaryDeep,
     shadowColor: C.primaryDeep,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.2,
@@ -1307,6 +1309,7 @@ const styles = StyleSheet.create({
   logBtnWrap: {
     borderRadius: 18,
     overflow: "hidden",
+    backgroundColor: "#1a6644",
     shadowColor: C.primary,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.35,
