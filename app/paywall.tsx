@@ -363,6 +363,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 16,
+    backgroundColor: "#F5B41B",
     shadowColor: "#C98A0C",
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.35,
@@ -440,6 +441,7 @@ const styles = StyleSheet.create({
   ctaWrap: {
     borderRadius: 16,
     overflow: "hidden",
+    backgroundColor: "#1a6644",
     shadowColor: C.primaryDeep,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.25,

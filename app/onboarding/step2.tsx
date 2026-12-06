@@ -492,6 +492,7 @@ const styles = StyleSheet.create({
     height: 100,
     borderRadius: 30,
     marginBottom: 40,
+    backgroundColor: COLORS.primary,
     shadowColor: COLORS.primary,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.3,
@@ -637,6 +638,7 @@ const styles = StyleSheet.create({
   continueWrap: {
     borderRadius: 16,
     overflow: "hidden",
+    backgroundColor: "#1a6644",
     shadowColor: COLORS.primary,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.3,
@@ -661,6 +663,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 10,
+    backgroundColor: "#1a6644",
     shadowColor: "#2db87a",
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.3,

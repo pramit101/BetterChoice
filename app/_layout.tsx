@@ -23,6 +23,9 @@ LogBox.ignoreLogs([
   "SafeAreaView has been deprecated",
   "[Reanimated] Dependencies should only be used on the web",
   "(ADVICE)",
+  // Shown when a different account signs in; configure() already uses the new
+  // user ID, so purchases go to the right account.
+  "The App User ID passed to configure differs",
 ]);
 
 export const unstable_settings = {

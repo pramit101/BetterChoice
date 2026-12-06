@@ -308,7 +308,7 @@ export default function OnboardingStep1() {
                 value={targetDate}
                 mode="date"
                 display={Platform.OS === "ios" ? "spinner" : "default"}
-                onChange={onChangeDate}
+                onValueChange={onChangeDate}
                 minimumDate={new Date()}
                 themeVariant={dark ? "dark" : "light"}
                 style={{ alignSelf: "stretch" }}

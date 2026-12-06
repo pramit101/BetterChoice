@@ -1,6 +1,7 @@
 import { IP } from "@/constants/IP";
 import { authFetch } from "@/services/api";
 import { useAuth } from "@/services/AuthContext";
+import { useSubscription } from "@/services/SubscriptionContext";
 import { spring, timing } from "@/services/moti";
 import { planEvents } from "@/services/planEvents";
 import { useTheme } from "@/services/ThemeContext";
@@ -9,6 +10,7 @@ import { router, useFocusEffect } from "expo-router";
 import {
   BadgeInfo,
   CookingPot,
+  Crown,
   Dumbbell,
   EggFried,
   Gauge,
@@ -634,6 +636,7 @@ function MealSectionCard({
 export default function HomeScreen() {
   const { dark } = useTheme();
   const { user } = useAuth();
+  const { isPremium } = useSubscription();
   const [plan, setPlan] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const hasFetchedPlan = useRef(false);
@@ -859,14 +862,37 @@ export default function HomeScreen() {
               {firstName}{" "}
             </Text>
           </View>
-          <LinearGradient
-            colors={[C.primary, C.primaryDeep]}
-            style={styles.avatar}
+          <TouchableOpacity
+            onPress={() => router.navigate("/settings")}
+            activeOpacity={0.8}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={
+              isPremium ? "Open settings. Premium member" : "Open settings"
+            }
           >
-            <Text style={styles.avatarText}>
-              {(user?.displayName ?? user?.email ?? "U")[0].toUpperCase()}
-            </Text>
-          </LinearGradient>
+            <LinearGradient
+              colors={[C.primary, C.primaryDeep]}
+              style={styles.avatar}
+            >
+              <Text style={styles.avatarText}>
+                {(user?.displayName ?? user?.email ?? "U")[0].toUpperCase()}
+              </Text>
+            </LinearGradient>
+            {isPremium && (
+              <LinearGradient
+                colors={["#FDE68A", "#F5B41B", "#C98A0C"]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={[
+                  styles.premiumBadge,
+                  { borderColor: dark ? "#081410" : C.bg },
+                ]}
+              >
+                <Crown size={10} color="#fff" strokeWidth={2.75} />
+              </LinearGradient>
+            )}
+          </TouchableOpacity>
         </MotiView>
 
         {/* Week Calendar Strip */}
@@ -1181,6 +1207,7 @@ const styles = StyleSheet.create({
     borderRadius: 13,
     alignItems: "center",
     justifyContent: "center",
+    backgroundColor: C.primary,
     shadowColor: C.primary,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
@@ -1188,6 +1215,18 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   avatarText: { color: "#fff", fontSize: 17, fontWeight: "700" },
+  premiumBadge: {
+    position: "absolute",
+    top: -5,
+    right: -5,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#F5B41B",
+  },
 
   // ─── Calendar ───
   calendarCard: {
@@ -1249,6 +1288,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     overflow: "hidden",
     marginBottom: 14,
+    backgroundColor: C.primaryDeep,
     shadowColor: C.primaryDeep,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.2,
@@ -1307,6 +1347,7 @@ const styles = StyleSheet.create({
   logBtnWrap: {
     borderRadius: 18,
     overflow: "hidden",
+    backgroundColor: "#1a6644",
     shadowColor: C.primary,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.35,

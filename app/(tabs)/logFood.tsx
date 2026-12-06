@@ -1552,6 +1552,7 @@ const styles = StyleSheet.create({
   addBtnWrap: {
     borderRadius: 16,
     overflow: "hidden",
+    backgroundColor: "#1a6644",
     shadowColor: C.primary,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.3,
