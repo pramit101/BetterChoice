@@ -161,7 +161,9 @@ function ThinMacroBar({
           <Text style={styles.thinLabel}>{label}</Text>
         </View>
         <Text style={styles.thinValues}>
-          <Text style={{ color, fontWeight: "700" }}>{current}</Text>
+          <Text style={{ color, fontWeight: "700" }}>
+            {Math.round(current * 10) / 10}
+          </Text>
           <Text style={styles.thinTarget}>/{target}g</Text>
         </Text>
       </View>
