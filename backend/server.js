@@ -602,23 +602,41 @@ app.post("/api/meals/log", async (req, res) => {
     carbs,
     fat,
     imageUrl,
+    per100g,
   } = req.body;
   try {
     // 1. Get the internal user id from firebaseUid
     const user = await prisma.user.findUnique({ where: { firebaseUid } });
     if (!user) return res.status(404).json({ error: "User not found" });
 
+    // FoodItem holds nutrition per 1 serving (unit "serving") or per 100 g
+    // (unit "g"); the meal routes multiply it by the quantity. Builds up to 3
+    // send gram-based foods already scaled to the amount eaten, so turn those
+    // back into per-100 g values or they'd be multiplied twice.
+    const byGrams = unit === "g";
+    const grams = Number(quantity);
+    const toPer100 = (v) => {
+      const n = Number(v ?? 0);
+      if (!byGrams || per100g || !(grams > 0)) return Math.round(n);
+      return Math.round((n * 100) / grams);
+    };
+    const nutrition = {
+      calories: toPer100(calories),
+      protein: toPer100(protein),
+      carbs: toPer100(carbs),
+      fat: toPer100(fat),
+    };
+
     // 2. Create or find the food item
     const food = await prisma.foodItem.upsert({
-      where: { name_calories: { name: foodName, calories } },
+      where: { name_calories: { name: foodName, calories: nutrition.calories } },
       update: {},
       create: {
         name: foodName,
-        calories,
-        protein,
-        carbs,
-        fat,
-        isCustom: true,
+        ...nutrition,
+        // Gram-based foods (search/barcode results) are shown "per 100g";
+        // serving-based ones (AI scans, custom foods) "per 1 serving".
+        isCustom: !byGrams,
         imageUri: imageUrl ?? null,
       },
     });

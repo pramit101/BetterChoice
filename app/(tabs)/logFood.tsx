@@ -1042,17 +1042,17 @@ export default function LogFoodScreen() {
                   item.source === "ai" ? aiImageUrl : (item.imageUri ?? null),
               }
             : {
-                // Store scaled nutrition; quantity = grams
+                // Store per-100 g nutrition; quantity = grams
                 firebaseUid: user?.uid,
                 mealType,
                 foodName: item.name,
                 quantity: grams,
                 unit: "g",
-                calories: Math.round((item.calories * grams) / 100),
-                protein: Math.round(((item.protein * grams) / 100) * 10) / 10,
-                carbs:
-                  Math.round((((item.carbs ?? 0) * grams) / 100) * 10) / 10,
-                fat: Math.round((((item.fat ?? 0) * grams) / 100) * 10) / 10,
+                per100g: true,
+                calories: item.calories,
+                protein: item.protein,
+                carbs: item.carbs ?? 0,
+                fat: item.fat ?? 0,
                 imageUrl: null,
               },
         ),
