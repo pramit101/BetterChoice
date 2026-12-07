@@ -678,6 +678,8 @@ app.post("/api/meals/log", async (req, res) => {
   }
 });
 
+const round1 = (n) => Math.round(n * 10) / 10;
+
 app.get("/api/meals/today/:firebaseUid", async (req, res) => {
   const { firebaseUid } = req.params;
 
@@ -743,9 +745,10 @@ app.get("/api/meals/today/:firebaseUid", async (req, res) => {
     meals: mealsWithTotals,
     totals: {
       calories: totalCalories,
-      protein: totalProtein,
-      carbs: totalCarbs,
-      fat: totalFat,
+      // Summing values rounded to 0.1 leaves float noise (12.299999…).
+      protein: round1(totalProtein),
+      carbs: round1(totalCarbs),
+      fat: round1(totalFat),
     },
   });
 });
@@ -845,9 +848,10 @@ app.get("/api/meals/date/:firebaseUid/:date", async (req, res) => {
     meals: mealsWithTotals,
     totals: {
       calories: totalCalories,
-      protein: totalProtein,
-      carbs: totalCarbs,
-      fat: totalFat,
+      // Summing values rounded to 0.1 leaves float noise (12.299999…).
+      protein: round1(totalProtein),
+      carbs: round1(totalCarbs),
+      fat: round1(totalFat),
     },
   });
 });
